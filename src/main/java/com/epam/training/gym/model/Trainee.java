@@ -1,4 +1,4 @@
-package com.epam.training.student_mariluz_calderon.model;
+package com.epam.training.gym.model;
 
 import java.time.LocalDate;
 import java.util.UUID;
