@@ -9,16 +9,16 @@ public class Training {
     private UUID traineeId;
     private UUID trainerId;
     private String trainingName;
-    private TrainerType trainerType;
+    private TrainingType trainingType;
     private LocalDateTime trainingDate;
     private int trainingDuration;
 
-    public Training(UUID ID, UUID traineeId, UUID trainerId, String trainingName, TrainerType trainerType, LocalDateTime trainingDate, int trainingDuration) {
+    public Training(UUID ID, UUID traineeId, UUID trainerId, String trainingName, TrainingType trainingType, LocalDateTime trainingDate, int trainingDuration) {
         this.ID = ID;
         this.traineeId = traineeId;
         this.trainerId = trainerId;
         this.trainingName = trainingName;
-        this.trainerType = trainerType;
+        this.trainingType = trainingType;
         this.trainingDate = trainingDate;
         this.trainingDuration = trainingDuration;
     }
@@ -39,8 +39,8 @@ public class Training {
         return trainingName;
     }
 
-    public TrainerType getTrainerType() {
-        return trainerType;
+    public TrainingType getTrainerType() {
+        return trainingType;
     }
 
     public LocalDateTime getTrainingDate() {

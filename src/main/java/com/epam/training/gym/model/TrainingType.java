@@ -2,12 +2,12 @@ package com.epam.training.gym.model;
 
 import java.util.UUID;
 
-public class TrainerType {
+public class TrainingType {
 
     private UUID ID;
     private String name;
 
-    public TrainerType(UUID ID, String name) {
+    public TrainingType(UUID ID, String name) {
         this.ID = ID;
         this.name = name;
     }

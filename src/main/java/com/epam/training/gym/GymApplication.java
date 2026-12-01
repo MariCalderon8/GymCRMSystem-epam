@@ -6,6 +6,10 @@ import com.epam.training.gym.dao.TraineeDao;
 import com.epam.training.gym.dao.TrainerDao;
 import com.epam.training.gym.dao.TrainingDao;
 import com.epam.training.gym.model.Trainee;
+import com.epam.training.gym.model.Trainer;
+import com.epam.training.gym.model.TrainingType;
+import com.epam.training.gym.service.TraineeService;
+import com.epam.training.gym.service.TrainerService;
 import com.epam.training.gym.service.UserService;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
@@ -15,20 +19,22 @@ import java.util.UUID;
 public class GymApplication {
     public static void main(String[] args) {
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class)) {
-            UserService userService = context.getBean(UserService.class);
-            TraineeDao traineeDao = context.getBean(TraineeDao.class);
 
-            System.out.println(userService.generateUsername("John", "Smith"));
+            TraineeService traineeService = context.getBean(TraineeService.class);
+            TrainerService trainerService = context.getBean(TrainerService.class);
+            TrainingType fitness = new TrainingType(UUID.randomUUID(), "Fitness");
 
-            Trainee trainee = new Trainee(UUID.randomUUID(), "John", "Smith", "John.Smith", "aB3kL9mP2x", true, UUID.randomUUID(), LocalDate.of(2000, 5, 15), "123 Main Street");
+            Trainee trainee1 = traineeService.create("pepito", "perez", LocalDate.of(2000, 5, 15), "123 Main Street");
+            Trainer trainer1 = trainerService.create("pepito", "perez", fitness);
+            Trainee trainee2 = traineeService.create("fulanita", "fernandez", LocalDate.of(2002, 8, 20), "456 Main Street");
 
-            traineeDao.create(trainee);
+            System.out.println(trainee1.getUsername());
+            System.out.println(trainer1.getUsername());
+            System.out.println(trainee2.getUsername());
 
-            System.out.println(userService.generateUsername("John", "Smith"));
-
-            String password = userService.generatePassword();
-
-            System.out.println("Password length: " + password);
+            System.out.println(trainee1.getPassword());
+            System.out.println(trainer1.getPassword());
+            System.out.println(trainee2.getPassword());
         }
     }
 }

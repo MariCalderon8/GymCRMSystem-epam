@@ -31,6 +31,7 @@ public class UserService {
 
     public String generateUsername(String firstName, String lastName) {
 
+        validateNames(firstName, lastName);
         String baseUsername = firstName + "." + lastName;
         String username = baseUsername;
         int suffix = 1;
@@ -55,5 +56,16 @@ public class UserService {
 
     private boolean usernameExists(String username) {
         return traineeDao.findByUsername(username).isPresent() || trainerDao.findByUsername(username).isPresent();
+    }
+
+    public void validateNames(String firstName, String lastName) {
+
+        if (firstName == null || firstName.isBlank()) {
+            throw new IllegalArgumentException("First name is required");
+        }
+
+        if (lastName == null || lastName.isBlank()) {
+            throw new IllegalArgumentException("Last name is required");
+        }
     }
 }
