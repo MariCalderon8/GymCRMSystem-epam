@@ -1,17 +1,40 @@
 package com.epam.training.gym;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+
+import com.epam.training.gym.config.AppConfig;
+import com.epam.training.gym.dao.TraineeDao;
+import com.epam.training.gym.dao.TrainerDao;
+import com.epam.training.gym.dao.TrainingDao;
+import com.epam.training.gym.model.Trainee;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import java.time.LocalDate;
+import java.util.UUID;
+
 public class GymApplication {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+        try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class)) {
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+            TraineeDao traineeDao = context.getBean(TraineeDao.class);
+            TrainerDao trainerDao = context.getBean(TrainerDao.class);
+            TrainingDao trainingDao = context.getBean(TrainingDao.class);
+
+            Trainee trainee = new Trainee(
+                    UUID.randomUUID(),          // userId
+                    "John",                     // firstName
+                    "Smith",                    // lastName
+                    "John.Smith",               // username
+                    "aB3kL9mP2x",               // password
+                    true,                       // active
+                    UUID.randomUUID(),          // traineeId
+                    LocalDate.of(2000, 5, 15),   // dateOfBirth
+                    "123 Main Street"           // address
+            );
+            traineeDao.create(trainee);
+
+            System.out.println(traineeDao.findAll());
+            System.out.println(trainerDao.findAll());
+            System.out.println(trainingDao.findAll());
         }
     }
 }
