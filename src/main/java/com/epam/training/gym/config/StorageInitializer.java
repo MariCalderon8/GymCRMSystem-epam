@@ -76,8 +76,8 @@ public class StorageInitializer implements BeanPostProcessor, EnvironmentAware {
 
             String[] data = line.split("\\|", -1);
             Trainee trainee = new Trainee(UUID.fromString(data[1]), data[2], data[3], data[4], data[5], Boolean.parseBoolean(data[6]),
-                    UUID.fromString(data[7]), data[8].isBlank() ? null : LocalDate.parse(data[8]), data[9].isBlank() ? null : data[9]);
-            putEntity(storage, trainee.getTraineeId(), trainee);
+                    data[7].isBlank() ? null : LocalDate.parse(data[7]), data[8].isBlank() ? null : data[8]);
+            putEntity(storage, trainee.getUserId(), trainee);
         }
     }
 
@@ -95,10 +95,10 @@ public class StorageInitializer implements BeanPostProcessor, EnvironmentAware {
             }
 
             String[] data = line.split("\\|", -1);
-            TrainingType specialization = new TrainingType(UUID.fromString(data[8]), data[9]);
+            TrainingType specialization = new TrainingType(UUID.fromString(data[7]), data[8]);
             Trainer trainer = new Trainer(UUID.fromString(data[1]), data[2], data[3], data[4], data[5], Boolean.parseBoolean(data[6]),
-                    specialization, UUID.fromString(data[7]));
-            putEntity(storage, trainer.getTrainerId(), trainer);
+                    specialization);
+            putEntity(storage, trainer.getUserId(), trainer);
         }
     }
 

@@ -29,7 +29,7 @@ public class TraineeService{
     public Trainee create(String firstName, String lastName, LocalDate dateOfBirth, String address) {
         String username = userService.generateUsername(firstName, lastName);
         String password = userService.generatePassword();
-        Trainee trainee = new Trainee(UUID.randomUUID(), firstName, lastName, username, password, true, UUID.randomUUID(), dateOfBirth, address);
+        Trainee trainee = new Trainee(UUID.randomUUID(), firstName, lastName, username, password, true, dateOfBirth, address);
         return traineeDao.create(trainee);
     }
 
@@ -48,7 +48,7 @@ public class TraineeService{
     public Trainee update(UUID traineeId, String firstName, String lastName, LocalDate dateOfBirth, String address, boolean active) {
         Trainee existing = findById(traineeId);
         userService.validateNames(firstName, lastName);
-        Trainee updated = new Trainee(existing.getUserId(), firstName, lastName, existing.getUsername(), existing.getPassword(), active, existing.getTraineeId(), dateOfBirth, address);
+        Trainee updated = new Trainee(existing.getUserId(), firstName, lastName, existing.getUsername(), existing.getPassword(), active, dateOfBirth, address);
         return traineeDao.update(updated);
     }
 

@@ -31,7 +31,7 @@ public class TrainerService{
         Objects.requireNonNull(specialization, "Specialization is required");
         String username = userService.generateUsername(firstName, lastName);
         String password = userService.generatePassword();
-        Trainer trainer = new Trainer(UUID.randomUUID(), firstName, lastName, username, password, true, specialization, UUID.randomUUID());
+        Trainer trainer = new Trainer(UUID.randomUUID(), firstName, lastName, username, password, true, specialization);
         return trainerDao.create(trainer);
     }
 
@@ -50,7 +50,7 @@ public class TrainerService{
     public Trainer update(UUID trainerId, String firstName, String lastName, boolean active) {
         Trainer existing = findById(trainerId);
         userService.validateNames(firstName, lastName);
-        Trainer updated = new Trainer(existing.getUserId(), firstName, lastName, existing.getUsername(), existing.getPassword(), active, existing.getSpecialization(), existing.getTrainerId());
+        Trainer updated = new Trainer(existing.getUserId(), firstName, lastName, existing.getUsername(), existing.getPassword(), active, existing.getSpecialization());
         return trainerDao.update(updated);
     }
 }

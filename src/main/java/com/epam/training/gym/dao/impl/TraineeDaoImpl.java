@@ -20,7 +20,7 @@ public class TraineeDaoImpl implements TraineeDao {
 
     @Override
     public Trainee create(Trainee trainee) {
-        UUID id = trainee.getTraineeId();
+        UUID id = trainee.getUserId();
 
         if (storage.putIfAbsent(id, trainee) != null) {
             throw new IllegalArgumentException("Trainee already exists");
@@ -53,7 +53,7 @@ public class TraineeDaoImpl implements TraineeDao {
 
     @Override
     public Trainee update(Trainee trainee) {
-        UUID id = trainee.getTraineeId();
+        UUID id = trainee.getUserId();
 
         if (storage.replace(id, trainee) == null) {
             throw new NoSuchElementException("Trainee not found");
