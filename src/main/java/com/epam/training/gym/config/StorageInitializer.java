@@ -17,6 +17,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Initializes the in-memory storage with predefined data
@@ -27,13 +29,16 @@ import java.util.UUID;
 public class StorageInitializer implements BeanPostProcessor, EnvironmentAware {
 
     private List<String> lines;
+    private static final Logger LOGGER = Logger.getLogger(StorageInitializer.class.getName());
 
     @Override
     public void setEnvironment(Environment environment) {
         String path = environment.resolveRequiredPlaceholders("${gym.storage.path}");
+        LOGGER.log(Level.INFO, "Reading storage initialization file: {0}", path);
 
         try{
             lines = Files.readAllLines(Path.of(path));
+            LOGGER.log(Level.INFO, "Storage file loaded successfully.");
         } catch (IOException e){
             throw new IllegalStateException("Could not read storage initialization file", e);
         }
@@ -47,14 +52,17 @@ public class StorageInitializer implements BeanPostProcessor, EnvironmentAware {
 
             case "traineeMap":
                 loadTrainees((Map<UUID, Trainee>) bean);
+                LOGGER.log(Level.INFO, "Trainees loaded");
                 break;
 
             case "trainerMap":
                 loadTrainers((Map<UUID, Trainer>) bean);
+                LOGGER.log(Level.INFO, "Trainers loaded");
                 break;
 
             case "trainingMap":
                 loadTrainings((Map<UUID, Training>) bean);
+                LOGGER.log(Level.INFO, "Trainings loaded");
                 break;
         }
 

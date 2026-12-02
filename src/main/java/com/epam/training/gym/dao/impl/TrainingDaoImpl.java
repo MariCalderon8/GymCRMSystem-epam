@@ -10,11 +10,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @Repository
 public class TrainingDaoImpl implements TrainingDao {
 
     private Map<UUID, Training> storage;
+
+    private static final Logger LOGGER = Logger.getLogger(TrainingDaoImpl.class.getName());
 
     @Autowired
     public void setStorage(@Qualifier("trainingMap") Map<UUID, Training> storage) {
@@ -26,6 +30,7 @@ public class TrainingDaoImpl implements TrainingDao {
         UUID id = training.getID();
 
         if(storage.putIfAbsent(id, training) != null){
+            LOGGER.log(Level.WARNING, "Cannot store training. Duplicate ID: {0}", training.getID());
             throw new IllegalArgumentException("Training already exists");
         }
         return training;

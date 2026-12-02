@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
+import java.util.logging.Logger;
 
 @Service
 public class UserService {
@@ -14,10 +15,9 @@ public class UserService {
     private TrainerDao trainerDao;
 
     private static final int PASSWORD_LENGTH = 10;
-
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-
     private final SecureRandom random = new SecureRandom();
+    private static final Logger LOGGER = Logger.getLogger(UserService.class.getName());
 
     @Autowired
     public void setTraineeDao(TraineeDao traineeDao) {
@@ -39,7 +39,7 @@ public class UserService {
         while (usernameExists(username)) {
             username = baseUsername + suffix++;
         }
-
+        LOGGER.info("Username generated successfully");
         return username;
     }
 
@@ -61,10 +61,12 @@ public class UserService {
     public void validateNames(String firstName, String lastName) {
 
         if (firstName == null || firstName.isBlank()) {
+            LOGGER.warning("User validation failed. First name is required");
             throw new IllegalArgumentException("First name is required");
         }
 
         if (lastName == null || lastName.isBlank()) {
+            LOGGER.warning("User validation failed. Last name is required");
             throw new IllegalArgumentException("Last name is required");
         }
     }

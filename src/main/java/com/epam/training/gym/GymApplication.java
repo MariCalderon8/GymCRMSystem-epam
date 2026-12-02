@@ -11,10 +11,7 @@ public class GymApplication {
 
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class)) {
 
-            GymFacade gym = context.getBean(GymFacade.class);
-            System.out.println("Trainees: " + gym.findAllTrainees().size());
-            System.out.println("Trainers: " + gym.findAllTrainers().size());
-            System.out.println("Trainings: " + gym.findAllTrainings().size());
+
         }
     }
 }

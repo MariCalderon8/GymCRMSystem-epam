@@ -7,11 +7,15 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @Repository
 public class TraineeDaoImpl implements TraineeDao {
 
     private Map<UUID, Trainee> storage;
+
+    private static final Logger LOGGER = Logger.getLogger(TraineeDaoImpl.class.getName());
 
     @Autowired
     public void setStorage(@Qualifier("traineeMap") Map<UUID, Trainee> storage) {
@@ -23,6 +27,7 @@ public class TraineeDaoImpl implements TraineeDao {
         UUID id = trainee.getUserId();
 
         if (storage.putIfAbsent(id, trainee) != null) {
+            LOGGER.log(Level.WARNING, "Cannot store trainee. Duplicate ID: {0}", trainee.getUserId());
             throw new IllegalArgumentException("Trainee already exists");
         }
 
@@ -56,6 +61,7 @@ public class TraineeDaoImpl implements TraineeDao {
         UUID id = trainee.getUserId();
 
         if (storage.replace(id, trainee) == null) {
+            LOGGER.log(Level.WARNING, "Cannot update trainee. ID not found: {0}", trainee.getUserId());
             throw new NoSuchElementException("Trainee not found");
         }
 
