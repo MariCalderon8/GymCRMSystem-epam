@@ -39,7 +39,7 @@ public class Training {
         return trainingName;
     }
 
-    public TrainingType getTrainerType() {
+    public TrainingType getTrainingType() {
         return trainingType;
     }
 
