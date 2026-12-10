@@ -74,42 +74,42 @@ class TrainingServiceTest {
 
         training = new Training(
                 UUID.randomUUID(),
-                trainee.getUserId(),
-                trainer.getUserId(),
+                trainee.getId(),
+                trainer.getId(),
                 "Morning fitness",
                 trainingType,
                 trainingDate,
                 60
         );
 
-        storage.put(training.getID(), training);
+        storage.put(training.getId(), training);
     }
 
     @Test
     void shouldCreateTraining() {
         Training result = trainingService.create(
-                trainee.getUserId(),
-                trainer.getUserId(),
+                trainee.getId(),
+                trainer.getId(),
                 "Fitness session",
                 trainingType,
                 trainingDate,
                 45
         );
 
-        assertNotNull(result.getID());
-        assertEquals(trainee.getUserId(), result.getTraineeId());
-        assertEquals(trainer.getUserId(), result.getTrainerId());
+        assertNotNull(result.getId());
+        assertEquals(trainee.getId(), result.getTrainee());
+        assertEquals(trainer.getId(), result.getTrainerId());
         assertEquals("Fitness session", result.getTrainingName());
         assertSame(trainingType, result.getTrainingType());
         assertEquals(trainingDate, result.getTrainingDate());
         assertEquals(45, result.getTrainingDuration());
-        assertSame(result, storage.get(result.getID()));
+        assertSame(result, storage.get(result.getId()));
         assertEquals(2, storage.size());
     }
 
     @Test
     void shouldFindTrainingById() {
-        assertSame(training, trainingService.findById(training.getID()));
+        assertSame(training, trainingService.findById(training.getId()));
     }
 
     @Test
@@ -131,7 +131,7 @@ class TrainingServiceTest {
                 NoSuchElementException.class,
                 () -> trainingService.create(
                         UUID.randomUUID(),
-                        trainer.getUserId(),
+                        trainer.getId(),
                         "Fitness session",
                         trainingType,
                         trainingDate,
@@ -146,7 +146,7 @@ class TrainingServiceTest {
         assertThrows(
                 NoSuchElementException.class,
                 () -> trainingService.create(
-                        trainee.getUserId(),
+                        trainee.getId(),
                         UUID.randomUUID(),
                         "Fitness session",
                         trainingType,
@@ -162,8 +162,8 @@ class TrainingServiceTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> trainingService.create(
-                        trainee.getUserId(),
-                        trainer.getUserId(),
+                        trainee.getId(),
+                        trainer.getId(),
                         "Fitness session",
                         trainingType,
                         trainingDate,
@@ -178,8 +178,8 @@ class TrainingServiceTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> trainingService.create(
-                        trainee.getUserId(),
-                        trainer.getUserId(),
+                        trainee.getId(),
+                        trainer.getId(),
                         "",
                         trainingType,
                         trainingDate,
@@ -195,8 +195,8 @@ class TrainingServiceTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> trainingService.create(
-                        trainee.getUserId(),
-                        trainer.getUserId(),
+                        trainee.getId(),
+                        trainer.getId(),
                         "Fitness session",
                         null,
                         trainingDate,
@@ -212,8 +212,8 @@ class TrainingServiceTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> trainingService.create(
-                        trainee.getUserId(),
-                        trainer.getUserId(),
+                        trainee.getId(),
+                        trainer.getId(),
                         "Fitness session",
                         trainingType,
                         null,

@@ -2,6 +2,7 @@ package com.epam.training.gym.service;
 
 import com.epam.training.gym.dao.TraineeDao;
 import com.epam.training.gym.dao.TrainerDao;
+import com.epam.training.gym.dao.UserDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -11,22 +12,15 @@ import java.util.logging.Logger;
 @Service
 public class UserService {
 
-    private TraineeDao traineeDao;
-    private TrainerDao trainerDao;
-
+    private UserDao userDao;
     private static final int PASSWORD_LENGTH = 10;
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private final SecureRandom random = new SecureRandom();
     private static final Logger LOGGER = Logger.getLogger(UserService.class.getName());
 
     @Autowired
-    public void setTraineeDao(TraineeDao traineeDao) {
-        this.traineeDao = traineeDao;
-    }
-
-    @Autowired
-    public void setTrainerDao(TrainerDao trainerDao) {
-        this.trainerDao = trainerDao;
+    public void setUserDao(UserDao userDao){
+        this.userDao = userDao;
     }
 
     public String generateUsername(String firstName, String lastName) {
@@ -55,7 +49,7 @@ public class UserService {
     }
 
     private boolean usernameExists(String username) {
-        return traineeDao.findByUsername(username).isPresent() || trainerDao.findByUsername(username).isPresent();
+        return userDao.findByUsername(username).isPresent();
     }
 
     public void validateNames(String firstName, String lastName) {

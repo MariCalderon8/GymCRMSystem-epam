@@ -52,7 +52,7 @@ public class TraineeServiceTest {
                 "Armenia"
         );
 
-        storage.put(trainee.getUserId(), trainee);
+        storage.put(trainee.getId(), trainee);
     }
 
     @Test
@@ -65,7 +65,7 @@ public class TraineeServiceTest {
                 "Bogota"
         );
 
-        assertNotNull(result.getUserId());
+        assertNotNull(result.getId());
         assertEquals("Maria.Lopez", result.getUsername());
         assertEquals(10, result.getPassword().length());
         assertEquals("Maria", result.getFirstName());
@@ -73,12 +73,12 @@ public class TraineeServiceTest {
         assertEquals(LocalDate.of(2001, 3, 10), result.getDateOfBirth());
         assertEquals("Bogota", result.getAddress());
         assertTrue(result.isActive());
-        assertSame(result, storage.get(result.getUserId()));
+        assertSame(result, storage.get(result.getId()));
     }
 
     @Test
     void shouldFindTraineeById() {
-        assertSame(trainee, traineeService.findById(trainee.getUserId()));
+        assertSame(trainee, traineeService.findById(trainee.getId()));
     }
 
     @Test
@@ -98,7 +98,7 @@ public class TraineeServiceTest {
     void shouldUpdateTrainee() {
 
         Trainee result = traineeService.update(
-                trainee.getUserId(),
+                trainee.getId(),
                 "Carlos",
                 "Perez",
                 LocalDate.of(2002, 6, 15),
@@ -106,7 +106,7 @@ public class TraineeServiceTest {
                 false
         );
 
-        assertEquals(trainee.getUserId(), result.getUserId());
+        assertEquals(trainee.getId(), result.getId());
         assertEquals(trainee.getUsername(), result.getUsername());
         assertEquals(trainee.getPassword(), result.getPassword());
 
@@ -116,13 +116,13 @@ public class TraineeServiceTest {
         assertEquals("Medellin", result.getAddress());
         assertFalse(result.isActive());
 
-        assertSame(result, storage.get(trainee.getUserId()));
+        assertSame(result, storage.get(trainee.getId()));
         assertEquals(1, storage.size());
     }
 
     @Test
     void shouldDeleteTrainee() {
-        traineeService.delete(trainee.getUserId());
+        traineeService.delete(trainee.getId());
         assertTrue(storage.isEmpty());
     }
 

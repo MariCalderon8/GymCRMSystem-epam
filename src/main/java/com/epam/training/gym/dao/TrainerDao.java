@@ -16,6 +16,4 @@ public interface TrainerDao {
 
     List<Trainer> findAll();
 
-    Trainer update(Trainer trainer);
-
 }

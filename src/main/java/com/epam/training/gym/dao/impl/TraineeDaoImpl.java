@@ -2,6 +2,8 @@ package com.epam.training.gym.dao.impl;
 
 import com.epam.training.gym.dao.TraineeDao;
 import com.epam.training.gym.model.Trainee;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Repository;
@@ -13,63 +15,52 @@ import java.util.logging.Logger;
 @Repository
 public class TraineeDaoImpl implements TraineeDao {
 
-    private Map<UUID, Trainee> storage;
+    private EntityManager entityManager;
 
-    private static final Logger LOGGER = Logger.getLogger(TraineeDaoImpl.class.getName());
-
-    @Autowired
-    public void setStorage(@Qualifier("traineeMap") Map<UUID, Trainee> storage) {
-        this.storage = storage;
+    @PersistenceContext
+    public void setEntityManager(EntityManager entityManager){
+        this.entityManager = entityManager;
     }
 
     @Override
     public Trainee create(Trainee trainee) {
-        UUID id = trainee.getUserId();
-
-        if (storage.putIfAbsent(id, trainee) != null) {
-            LOGGER.log(Level.WARNING, "Cannot store trainee. Duplicate ID: {0}", trainee.getUserId());
-            throw new IllegalArgumentException("Trainee already exists");
-        }
-
+        entityManager.persist(trainee);
         return trainee;
     }
 
     @Override
     public Optional<Trainee> findById(UUID id) {
-        return Optional.ofNullable(storage.get(id));
+        return entityManager.createQuery("SELECT t FROM Trainee t JOIN FETCH t.user WHERE t.id = :id", Trainee.class)
+                .setParameter("id", id)
+                .getResultList()
+                .stream()
+                .findFirst();
     }
 
     @Override
     public Optional<Trainee> findByUsername(String username) {
-        return storage.values()
+        return entityManager.createQuery("SELECT t FROM Trainee t JOIN FETCH t.user WHERE t.user.username = :username", Trainee.class)
+                .setParameter("username", username)
+                .getResultList()
                 .stream()
-                .filter(trainee ->
-                        Objects.equals(
-                                trainee.getUsername(),
-                                username
-                        ))
                 .findFirst();
     }
 
     @Override
     public List<Trainee> findAll() {
-        return List.copyOf(storage.values());
+        return entityManager.createQuery("SELECT t FROM Trainee t JOIN FETCH t.user", Trainee.class)
+                .getResultList();
     }
 
-    @Override
-    public Trainee update(Trainee trainee) {
-        UUID id = trainee.getUserId();
-
-        if (storage.replace(id, trainee) == null) {
-            LOGGER.log(Level.WARNING, "Cannot update trainee. ID not found: {0}", trainee.getUserId());
-            throw new NoSuchElementException("Trainee not found");
-        }
-
-        return trainee;
-    }
 
     @Override
     public boolean deleteById(UUID id) {
-        return storage.remove(id) != null;
+        Trainee trainee = entityManager.find(Trainee.class, id);
+        if (trainee == null){
+            return false;
+        }
+
+        entityManager.remove(trainee);
+        return true;
     }
 }

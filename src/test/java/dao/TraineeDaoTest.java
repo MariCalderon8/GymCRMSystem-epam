@@ -45,7 +45,7 @@ class TraineeDaoTest {
         traineeDao.create(trainee);
 
         assertEquals(1, storage.size());
-        assertSame(trainee, storage.get(trainee.getUserId()));
+        assertSame(trainee, storage.get(trainee.getId()));
     }
 
     @Test
@@ -53,7 +53,7 @@ class TraineeDaoTest {
         traineeDao.create(trainee);
 
         Trainee duplicate = new Trainee(
-                trainee.getUserId(),
+                trainee.getId(),
                 "Juan",
                 "Perez",
                 "Juan.Perez",
@@ -65,13 +65,13 @@ class TraineeDaoTest {
 
         assertThrows(IllegalArgumentException.class, () -> traineeDao.create(duplicate));
         assertEquals(1, storage.size());
-        assertSame(trainee, storage.get(trainee.getUserId()));
+        assertSame(trainee, storage.get(trainee.getId()));
     }
 
     @Test
     void shouldFindTraineeById() {
-        storage.put(trainee.getUserId(), trainee);
-        assertSame(trainee, traineeDao.findById(trainee.getUserId()).orElseThrow());
+        storage.put(trainee.getId(), trainee);
+        assertSame(trainee, traineeDao.findById(trainee.getId()).orElseThrow());
     }
 
     @Test
@@ -81,7 +81,7 @@ class TraineeDaoTest {
 
     @Test
     void shouldFindTraineeByUsername() {
-        storage.put(trainee.getUserId(), trainee);
+        storage.put(trainee.getId(), trainee);
         assertSame(trainee, traineeDao.findByUsername("Felipe.Gomez").orElseThrow());
     }
 
@@ -104,8 +104,8 @@ class TraineeDaoTest {
                 null
         );
 
-        storage.put(trainee.getUserId(), trainee);
-        storage.put(secondTrainee.getUserId(), secondTrainee);
+        storage.put(trainee.getId(), trainee);
+        storage.put(secondTrainee.getId(), secondTrainee);
 
         var result = traineeDao.findAll();
 
@@ -123,10 +123,10 @@ class TraineeDaoTest {
     @Test
     void shouldUpdateTrainee() {
 
-        storage.put(trainee.getUserId(), trainee);
+        storage.put(trainee.getId(), trainee);
 
         Trainee updated = new Trainee(
-                trainee.getUserId(),
+                trainee.getId(),
                 "Carlos",
                 "Gomez",
                 trainee.getUsername(),
@@ -138,13 +138,13 @@ class TraineeDaoTest {
 
         traineeDao.update(updated);
 
-        Trainee result = storage.get(trainee.getUserId());
+        Trainee result = storage.get(trainee.getId());
 
         assertEquals(1, storage.size());
         assertEquals("Carlos", result.getFirstName());
         assertEquals("Bogota", result.getAddress());
         assertFalse(result.isActive());
-        assertEquals(trainee.getUserId(), result.getUserId());
+        assertEquals(trainee.getId(), result.getId());
     }
 
     @Test
@@ -155,10 +155,10 @@ class TraineeDaoTest {
 
     @Test
     void shouldDeleteTrainee() {
-        storage.put(trainee.getUserId(), trainee);
+        storage.put(trainee.getId(), trainee);
 
-        assertTrue(traineeDao.deleteById(trainee.getUserId()));
-        assertFalse(storage.containsKey(trainee.getUserId()));
+        assertTrue(traineeDao.deleteById(trainee.getId()));
+        assertFalse(storage.containsKey(trainee.getId()));
         assertTrue(storage.isEmpty());
     }
 

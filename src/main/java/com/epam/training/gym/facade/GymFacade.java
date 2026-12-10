@@ -7,6 +7,7 @@ import com.epam.training.gym.model.TrainingType;
 import com.epam.training.gym.service.TraineeService;
 import com.epam.training.gym.service.TrainerService;
 import com.epam.training.gym.service.TrainingService;
+import com.epam.training.gym.service.TrainingTypeService;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -20,11 +21,17 @@ public class GymFacade {
     private final TraineeService traineeService;
     private final TrainerService trainerService;
     private final TrainingService trainingService;
+    private final TrainingTypeService trainingTypeService;
 
-    public GymFacade(TraineeService traineeService, TrainerService trainerService, TrainingService trainingService) {
+    public GymFacade(TraineeService traineeService,
+                     TrainerService trainerService,
+                     TrainingService trainingService,
+                     TrainingTypeService trainingTypeService) {
+
         this.traineeService = traineeService;
         this.trainerService = trainerService;
         this.trainingService = trainingService;
+        this.trainingTypeService = trainingTypeService;
     }
 
     // TRAINEE OPERATIONS
@@ -55,8 +62,8 @@ public class GymFacade {
 
     // TRAINER OPERATIONS
 
-    public Trainer createTrainer(String firstName, String lastName, TrainingType specialization) {
-        return trainerService.create(firstName, lastName, specialization);
+    public Trainer createTrainer(String firstName, String lastName, UUID specializationId) {
+        return trainerService.create(firstName, lastName, specializationId);
     }
 
     public Trainer findTrainerById(UUID trainerId) {
@@ -71,15 +78,15 @@ public class GymFacade {
         return trainerService.findAll();
     }
 
-    public Trainer updateTrainer(UUID trainerId, String firstName, String lastName, boolean active) {
-        return trainerService.update(trainerId, firstName, lastName, active);
+    public Trainer updateTrainer(UUID trainerId, String firstName, String lastName, boolean active, UUID specializationId) {
+        return trainerService.update(trainerId, firstName, lastName, active, specializationId);
     }
 
 
     // TRAINING OPERATIONS
 
-    public Training createTraining(UUID traineeId, UUID trainerId, String trainingName, TrainingType trainingType, LocalDateTime trainingDate, int trainingDuration) {
-        return trainingService.create(traineeId, trainerId, trainingName, trainingType, trainingDate, trainingDuration);
+    public Training createTraining(UUID traineeId, UUID trainerId, String trainingName, UUID trainingTypeId, LocalDateTime trainingDate, int trainingDuration) {
+        return trainingService.create(traineeId, trainerId, trainingName, trainingTypeId, trainingDate, trainingDuration);
     }
 
     public Training findTrainingById(UUID trainingId) {
@@ -88,5 +95,19 @@ public class GymFacade {
 
     public List<Training> findAllTrainings() {
         return trainingService.findAll();
+    }
+
+    // TRAINING TYPE OPERATIONS
+
+    public TrainingType findTrainingTypeById(UUID id) {
+        return trainingTypeService.findById(id);
+    }
+
+    public TrainingType findTrainingTypeByName(String name) {
+        return trainingTypeService.findByName(name);
+    }
+
+    public List<TrainingType> findAllTrainingTypes() {
+        return trainingTypeService.findAll();
     }
 }

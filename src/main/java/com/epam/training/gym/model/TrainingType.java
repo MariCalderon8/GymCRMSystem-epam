@@ -1,19 +1,24 @@
 package com.epam.training.gym.model;
 
+import jakarta.persistence.*;
+
 import java.util.UUID;
 
+@Entity
+@Table(name = "training_types")
 public class TrainingType {
 
-    private UUID ID;
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Column(nullable = false, unique = true, length = 100)
     private String name;
 
-    public TrainingType(UUID ID, String name) {
-        this.ID = ID;
-        this.name = name;
-    }
+    protected TrainingType() {}
 
-    public UUID getID() {
-        return ID;
+    public UUID getId() {
+        return id;
     }
 
     public String getName() {

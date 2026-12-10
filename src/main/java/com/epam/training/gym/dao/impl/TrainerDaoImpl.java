@@ -2,6 +2,8 @@ package com.epam.training.gym.dao.impl;
 
 import com.epam.training.gym.dao.TrainerDao;
 import com.epam.training.gym.model.Trainer;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Repository;
@@ -13,60 +15,41 @@ import java.util.logging.Logger;
 @Repository
 public class TrainerDaoImpl implements TrainerDao {
 
-    private Map<UUID, Trainer> storage;
+    private EntityManager entityManager;
 
-    private static final Logger LOGGER = Logger.getLogger(TrainerDaoImpl.class.getName());
-
-    @Autowired
-    public void setStorage(@Qualifier("trainerMap") Map<UUID, Trainer> storage) {
-        this.storage = storage;
+    @PersistenceContext
+    public void setEntityManager(EntityManager entityManager){
+        this.entityManager = entityManager;
     }
 
     @Override
     public Trainer create(Trainer trainer) {
-        UUID id = trainer.getUserId();
-
-        if (storage.putIfAbsent(id, trainer) != null) {
-            LOGGER.log(Level.WARNING, "Cannot store trainer. Duplicate ID: {0}", trainer.getUserId());
-            throw new IllegalArgumentException("Trainer already exists");
-        }
-
+        entityManager.persist(trainer);
         return trainer;
     }
 
     @Override
     public Optional<Trainer> findById(UUID id) {
-        return Optional.ofNullable(storage.get(id));
+        return entityManager.createQuery("SELECT t FROM Trainer t JOIN FETCH t.user JOIN FETCH t.specialization WHERE t.id = :id", Trainer.class)
+                .setParameter("id", id)
+                .getResultList()
+                .stream()
+                .findFirst();
     }
 
     @Override
     public Optional<Trainer> findByUsername(String username) {
-        return storage.values()
+        return entityManager.createQuery("SELECT t FROM Trainer t JOIN FETCH t.user JOIN FETCH t.specialization WHERE t.user.username = :username", Trainer.class)
+                .setParameter("username", username)
+                .getResultList()
                 .stream()
-                .filter(trainer ->
-                        Objects.equals(
-                                trainer.getUsername(),
-                                username
-                        ))
                 .findFirst();
     }
 
     @Override
     public List<Trainer> findAll() {
-        return List.copyOf(storage.values());
+        return entityManager.createQuery("SELECT t FROM Trainer t JOIN FETCH t.user JOIN FETCH t.specialization", Trainer.class)
+                .getResultList();
     }
-
-    @Override
-    public Trainer update(Trainer trainer) {
-        UUID id = trainer.getUserId();
-
-        if (storage.replace(id, trainer) == null) {
-            LOGGER.log(Level.WARNING, "Cannot update trainer. ID not found: {0}", trainer.getUserId());
-            throw new NoSuchElementException("Trainer not found");
-        }
-
-        return trainer;
-    }
-
 
 }

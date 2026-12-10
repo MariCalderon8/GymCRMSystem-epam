@@ -1,6 +1,5 @@
 package config;
 
-import com.epam.training.gym.config.StorageInitializer;
 import com.epam.training.gym.model.Trainee;
 import com.epam.training.gym.model.Trainer;
 import com.epam.training.gym.model.Training;
@@ -65,7 +64,7 @@ class StorageInitializerTest {
         assertEquals("Carlos.Perez", trainer.getUsername());
         assertEquals("Morning fitness", training.getTrainingName());
 
-        assertEquals(trainee.getUserId(), training.getTraineeId());
-        assertEquals(trainer.getUserId(), training.getTrainerId());
+        assertEquals(trainee.getId(), training.getTrainee());
+        assertEquals(trainer.getId(), training.getTrainerId());
     }
 }

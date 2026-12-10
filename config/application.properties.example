@@ -1,5 +1,3 @@
-gym.storage.path=data/preload-data
-
 # Database configuration
 db.url=jdbc:postgresql://localhost:5432/gym_crm
 db.username=postgres

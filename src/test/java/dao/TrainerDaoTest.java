@@ -43,7 +43,7 @@ class TrainerDaoTest {
         trainerDao.create(trainer);
 
         assertEquals(1, storage.size());
-        assertSame(trainer, storage.get(trainer.getUserId()));
+        assertSame(trainer, storage.get(trainer.getId()));
     }
 
     @Test
@@ -51,7 +51,7 @@ class TrainerDaoTest {
         trainerDao.create(trainer);
 
         Trainer duplicate = new Trainer(
-                trainer.getUserId(),
+                trainer.getId(),
                 "Juan",
                 "Gomez",
                 "Juan.Gomez",
@@ -62,13 +62,13 @@ class TrainerDaoTest {
 
         assertThrows(IllegalArgumentException.class, () -> trainerDao.create(duplicate));
         assertEquals(1, storage.size());
-        assertSame(trainer, storage.get(trainer.getUserId()));
+        assertSame(trainer, storage.get(trainer.getId()));
     }
 
     @Test
     void shouldFindTrainerById() {
-        storage.put(trainer.getUserId(), trainer);
-        assertSame(trainer, trainerDao.findById(trainer.getUserId()).orElseThrow());
+        storage.put(trainer.getId(), trainer);
+        assertSame(trainer, trainerDao.findById(trainer.getId()).orElseThrow());
     }
 
     @Test
@@ -78,7 +78,7 @@ class TrainerDaoTest {
 
     @Test
     void shouldFindTrainerByUsername() {
-        storage.put(trainer.getUserId(), trainer);
+        storage.put(trainer.getId(), trainer);
         assertSame(trainer, trainerDao.findByUsername("Carlos.Perez").orElseThrow());
     }
 
@@ -100,8 +100,8 @@ class TrainerDaoTest {
                 specialization
         );
 
-        storage.put(trainer.getUserId(), trainer);
-        storage.put(secondTrainer.getUserId(), secondTrainer);
+        storage.put(trainer.getId(), trainer);
+        storage.put(secondTrainer.getId(), secondTrainer);
 
         var result = trainerDao.findAll();
 
@@ -117,9 +117,9 @@ class TrainerDaoTest {
 
     @Test
     void shouldUpdateTrainer() {
-        storage.put(trainer.getUserId(), trainer);
+        storage.put(trainer.getId(), trainer);
         Trainer updated = new Trainer(
-                trainer.getUserId(),
+                trainer.getId(),
                 "Felipe",
                 "Perez",
                 trainer.getUsername(),
@@ -128,12 +128,12 @@ class TrainerDaoTest {
                 specialization
         );
         trainerDao.update(updated);
-        Trainer result = storage.get(trainer.getUserId());
+        Trainer result = storage.get(trainer.getId());
 
         assertEquals(1, storage.size());
         assertEquals("Felipe", result.getFirstName());
         assertFalse(result.isActive());
-        assertEquals(trainer.getUserId(), result.getUserId());
+        assertEquals(trainer.getId(), result.getId());
         assertSame(specialization, result.getSpecialization());
     }
 

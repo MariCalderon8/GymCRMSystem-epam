@@ -1,38 +1,60 @@
 package com.epam.training.gym.model;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+@Entity
+@Table(name = "trainings")
 public class Training {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID ID;
-    private UUID traineeId;
-    private UUID trainerId;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "trainee_id", nullable = false)
+    private Trainee trainee;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "trainer_id", nullable = false)
+    private Trainer trainer;
+
+    @Column(name = "training_name", nullable = false)
     private String trainingName;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "training_type_id", nullable = false)
     private TrainingType trainingType;
+
+    @Column(name = "training_date", nullable = false)
     private LocalDateTime trainingDate;
+
+    @Column(name = "training_duration", nullable = false)
     private int trainingDuration;
 
-    public Training(UUID ID, UUID traineeId, UUID trainerId, String trainingName, TrainingType trainingType, LocalDateTime trainingDate, int trainingDuration) {
-        this.ID = ID;
-        this.traineeId = traineeId;
-        this.trainerId = trainerId;
+    protected Training() {}
+
+    public Training(Trainee trainee, Trainer trainer, String trainingName, TrainingType trainingType, LocalDateTime trainingDate, int trainingDuration) {
+        this.trainee = trainee;
+        this.trainer = trainer;
         this.trainingName = trainingName;
         this.trainingType = trainingType;
         this.trainingDate = trainingDate;
         this.trainingDuration = trainingDuration;
     }
 
-    public UUID getID() {
+    public Trainee getTrainee(){
+        return this.trainee;
+    }
+
+    public Trainer getTrainer(){
+        return this.trainer;
+    }
+
+    public UUID getId() {
         return ID;
-    }
-
-    public UUID getTraineeId() {
-        return traineeId;
-    }
-
-    public UUID getTrainerId() {
-        return trainerId;
     }
 
     public String getTrainingName() {

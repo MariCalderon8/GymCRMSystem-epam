@@ -52,7 +52,7 @@ class TrainerServiceTest {
                 true,
                 specialization
         );
-        storage.put(trainer.getUserId(), trainer);
+        storage.put(trainer.getId(), trainer);
     }
 
     @Test
@@ -63,19 +63,19 @@ class TrainerServiceTest {
                 specialization
         );
 
-        assertNotNull(result.getUserId());
+        assertNotNull(result.getId());
         assertEquals("Maria.Lopez", result.getUsername());
         assertEquals(10, result.getPassword().length());
         assertEquals("Maria", result.getFirstName());
         assertEquals("Lopez", result.getLastName());
         assertSame(specialization, result.getSpecialization());
         assertTrue(result.isActive());
-        assertSame(result, storage.get(result.getUserId()));
+        assertSame(result, storage.get(result.getId()));
     }
 
     @Test
     void shouldFindTrainerById() {
-        assertSame(trainer, trainerService.findById(trainer.getUserId()));
+        assertSame(trainer, trainerService.findById(trainer.getId()));
     }
 
     @Test
@@ -94,13 +94,13 @@ class TrainerServiceTest {
     @Test
     void shouldUpdateTrainer() {
         Trainer result = trainerService.update(
-                trainer.getUserId(),
+                trainer.getId(),
                 "Felipe",
                 "Gomez",
                 false
         );
 
-        assertEquals(trainer.getUserId(), result.getUserId());
+        assertEquals(trainer.getId(), result.getId());
         assertEquals(trainer.getUsername(), result.getUsername());
         assertEquals(trainer.getPassword(), result.getPassword());
         assertSame(specialization, result.getSpecialization());
@@ -109,7 +109,7 @@ class TrainerServiceTest {
         assertEquals("Gomez", result.getLastName());
         assertFalse(result.isActive());
 
-        assertSame(result, storage.get(trainer.getUserId()));
+        assertSame(result, storage.get(trainer.getId()));
         assertEquals(1, storage.size());
     }
 

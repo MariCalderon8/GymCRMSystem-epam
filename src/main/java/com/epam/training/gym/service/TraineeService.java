@@ -2,8 +2,10 @@ package com.epam.training.gym.service;
 
 import com.epam.training.gym.dao.TraineeDao;
 import com.epam.training.gym.model.Trainee;
+import com.epam.training.gym.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -30,15 +32,20 @@ public class TraineeService{
         this.userService = userService;
     }
 
+    @Transactional
     public Trainee create(String firstName, String lastName, LocalDate dateOfBirth, String address) {
         String username = userService.generateUsername(firstName, lastName);
         String password = userService.generatePassword();
-        Trainee trainee = new Trainee(UUID.randomUUID(), firstName, lastName, username, password, true, dateOfBirth, address);
+
+        User user = new User(firstName, lastName, username, password);
+        Trainee trainee = new Trainee(user, firstName, lastName, username, password, true, dateOfBirth, address);
         Trainee created = traineeDao.create(trainee);
-        LOGGER.log(Level.INFO, "Trainee created successfully. ID: {0}", trainee.getUserId());
+
+        LOGGER.log(Level.INFO, "Trainee created successfully. ID: {0}", trainee.getId());
         return created;
     }
 
+    @Transactional(readOnly = true)
     public Trainee findById(UUID traineeId) {
         return traineeDao.findById(traineeId).orElseThrow(() -> {
             LOGGER.log(Level.WARNING, "Trainee not found. ID: {0}", traineeId);
@@ -46,6 +53,7 @@ public class TraineeService{
         });
     }
 
+    @Transactional(readOnly = true)
     public Trainee findByUsername(String username) {
         return traineeDao.findByUsername(username).orElseThrow(() -> {
             LOGGER.warning("Trainee not found by username");
@@ -53,18 +61,34 @@ public class TraineeService{
         });
     }
 
+    @Transactional(readOnly = true)
     public List<Trainee> findAll() {
         return traineeDao.findAll();
     }
 
+    @Transactional
     public Trainee update(UUID traineeId, String firstName, String lastName, LocalDate dateOfBirth, String address, boolean active) {
-        Trainee existing = findById(traineeId);
-        userService.validateNames(firstName, lastName);
-        Trainee updated = new Trainee(existing.getUserId(), firstName, lastName, existing.getUsername(), existing.getPassword(), active, dateOfBirth, address);
-        Trainee result = traineeDao.update(updated);
-        LOGGER.log(Level.INFO, "Trainee updated successfully. ID: {0}", result.getUserId());
-        return result;    }
+        Trainee trainee = traineeDao.findById(traineeId)
+                .orElseThrow(() -> {
+                    LOGGER.warning("Trainee not found for update");
+                    return new NoSuchElementException("Trainee not found");
+                });
 
+        userService.validateNames(firstName, lastName);
+
+        User user = trainee.getUser();
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        user.setActive(active);
+
+        trainee.setDateOfBirth(dateOfBirth);
+        trainee.setAddress(address);
+
+        LOGGER.log(Level.INFO, "Trainee updated successfully. ID: {0}", trainee.getId());
+        return trainee;
+    }
+
+    @Transactional
     public void delete(UUID traineeId) {
         if (!traineeDao.deleteById(traineeId)) {
             LOGGER.log(Level.WARNING, "Cannot delete trainee. ID {0} not found", traineeId);

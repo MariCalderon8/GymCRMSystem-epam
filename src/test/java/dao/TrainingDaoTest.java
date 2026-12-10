@@ -44,14 +44,14 @@ class TrainingDaoTest {
         trainingDao.create(training);
 
         assertEquals(1, storage.size());
-        assertSame(training, storage.get(training.getID()));
+        assertSame(training, storage.get(training.getId()));
     }
 
     @Test
     void shouldRejectDuplicateId() {
         trainingDao.create(training);
         Training duplicate = new Training(
-                training.getID(),
+                training.getId(),
                 UUID.randomUUID(),
                 UUID.randomUUID(),
                 "Another training",
@@ -62,13 +62,13 @@ class TrainingDaoTest {
 
         assertThrows(IllegalArgumentException.class, () -> trainingDao.create(duplicate));
         assertEquals(1, storage.size());
-        assertSame(training, storage.get(training.getID()));
+        assertSame(training, storage.get(training.getId()));
     }
 
     @Test
     void shouldFindTrainingById() {
-        storage.put(training.getID(), training);
-        assertSame(training, trainingDao.findById(training.getID()).orElseThrow());
+        storage.put(training.getId(), training);
+        assertSame(training, trainingDao.findById(training.getId()).orElseThrow());
     }
 
     @Test
@@ -87,8 +87,8 @@ class TrainingDaoTest {
                 LocalDateTime.of(2026, 12, 3, 14, 0),
                 45
         );
-        storage.put(training.getID(), training);
-        storage.put(secondTraining.getID(), secondTraining);
+        storage.put(training.getId(), training);
+        storage.put(secondTraining.getId(), secondTraining);
         var result = trainingDao.findAll();
 
         assertEquals(2, result.size());

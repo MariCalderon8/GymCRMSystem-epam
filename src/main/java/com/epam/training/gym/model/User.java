@@ -1,27 +1,44 @@
 package com.epam.training.gym.model;
 
+import jakarta.persistence.*;
+
 import java.util.UUID;
 
-public abstract class User {
+@Entity
+@Table(name = "users")
+public class User {
 
-    private UUID userId;
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Column(name = "first_name", nullable = false, length = 100)
     private String firstName;
+
+    @Column(name = "last_name", nullable = false, length = 100)
     private String lastName;
+
+    @Column(nullable = false, unique = true)
     private String username;
+
+    @Column(nullable = false, unique = true)
     private String password;
+
+    @Column(name = "is_active", nullable = false)
     private boolean active;
 
-    public User(UUID userId, String firstName, String lastName, String username, String password, boolean active) {
-        this.userId = userId;
+    public User(String firstName, String lastName, String username, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.username = username;
         this.password = password;
-        this.active = active;
+        this.active = true;
     }
 
-    public UUID getUserId() {
-        return userId;
+    protected User(){}
+
+    public UUID getId() {
+        return id;
     }
 
     public String getFirstName() {
@@ -42,6 +59,14 @@ public abstract class User {
 
     public boolean isActive() {
         return active;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
     }
 
     public void setActive(boolean active) {
