@@ -1,226 +1,151 @@
 package service;
 
+import com.epam.training.gym.dao.TrainingDao;
 import com.epam.training.gym.dao.impl.TraineeDaoImpl;
 import com.epam.training.gym.dao.impl.TrainerDaoImpl;
 import com.epam.training.gym.dao.impl.TrainingDaoImpl;
 import com.epam.training.gym.model.*;
 
+import com.epam.training.gym.service.TraineeService;
+import com.epam.training.gym.service.TrainerService;
 import com.epam.training.gym.service.TrainingService;
+import com.epam.training.gym.service.TrainingTypeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-import java.util.NoSuchElementException;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 class TrainingServiceTest {
 
-    private TrainingService trainingService;
-    private Map<UUID, Training> storage;
-
+    private TrainingDao trainingDao;
+    private TraineeService traineeService;
+    private TrainerService trainerService;
+    private TrainingTypeService trainingTypeService;
+    private TrainingService service;
+    private UUID traineeId;
+    private UUID trainerId;
+    private UUID typeId;
+    private UUID trainingId;
     private Trainee trainee;
     private Trainer trainer;
+    private TrainingType type;
     private Training training;
-    private TrainingType trainingType;
-    private LocalDateTime trainingDate;
+    private final LocalDateTime date = LocalDateTime.of(2026, 12, 10, 9, 30);
 
     @BeforeEach
     void setUp() {
-        storage = new HashMap<>();
-
-        TraineeDaoImpl traineeDao = new TraineeDaoImpl();
-        traineeDao.setStorage(new HashMap<>());
-
-        TrainerDaoImpl trainerDao = new TrainerDaoImpl();
-        trainerDao.setStorage(new HashMap<>());
-
-        TrainingDaoImpl trainingDao = new TrainingDaoImpl();
-        trainingDao.setStorage(storage);
-
-        trainingService = new TrainingService();
-        trainingService.setTraineeDao(traineeDao);
-        trainingService.setTrainerDao(trainerDao);
-        trainingService.setTrainingDao(trainingDao);
-
-        trainingType = new TrainingType(UUID.randomUUID(), "Fitness");
-        trainingDate = LocalDateTime.of(2026, 12, 10, 8, 0);
-        trainee = new Trainee(
-                UUID.randomUUID(),
-                "Felipe",
-                "Gomez",
-                "Felipe.Gomez",
-                "Abc1234567",
-                true,
-                null,
-                null
-        );
-
-        trainer = new Trainer(
-                UUID.randomUUID(),
-                "Carlos",
-                "Perez",
-                "Carlos.Perez",
-                "Abc1234567",
-                true,
-                trainingType
-        );
-
-        traineeDao.create(trainee);
-        trainerDao.create(trainer);
-
-        training = new Training(
-                UUID.randomUUID(),
-                trainee.getId(),
-                trainer.getId(),
-                "Morning fitness",
-                trainingType,
-                trainingDate,
-                60
-        );
-
-        storage.put(training.getId(), training);
+        trainingDao = mock(TrainingDao.class);
+        traineeService = mock(TraineeService.class);
+        trainerService = mock(TrainerService.class);
+        trainingTypeService = mock(TrainingTypeService.class);
+        service = new TrainingService();
+        service.setTrainingDao(trainingDao);
+        service.setTraineeService(traineeService);
+        service.setTrainerService(trainerService);
+        service.setTrainingTypeService(trainingTypeService);
+        traineeId = UUID.randomUUID();
+        trainerId = UUID.randomUUID();
+        typeId = UUID.randomUUID();
+        trainingId = UUID.randomUUID();
+        type = mock(TrainingType.class);
+        trainee = new Trainee(new User("Felipe", "Gomez", "Felipe.Gomez", "Abc1234567"), null, null);
+        trainer = new Trainer(new User("Ana", "Gomez", "Ana.Gomez", "Abc1234567"), type);
+        training = new Training(trainee, trainer, "Fitness session", type, date, 60);
+        when(traineeService.findById(traineeId)).thenReturn(trainee);
+        when(trainerService.findById(trainerId)).thenReturn(trainer);
+        when(trainingTypeService.findById(typeId)).thenReturn(type);
     }
 
     @Test
     void shouldCreateTraining() {
-        Training result = trainingService.create(
-                trainee.getId(),
-                trainer.getId(),
-                "Fitness session",
-                trainingType,
-                trainingDate,
-                45
-        );
-
-        assertNotNull(result.getId());
-        assertEquals(trainee.getId(), result.getTrainee());
-        assertEquals(trainer.getId(), result.getTrainerId());
-        assertEquals("Fitness session", result.getTrainingName());
-        assertSame(trainingType, result.getTrainingType());
-        assertEquals(trainingDate, result.getTrainingDate());
-        assertEquals(45, result.getTrainingDuration());
-        assertSame(result, storage.get(result.getId()));
-        assertEquals(2, storage.size());
+        when(trainingDao.create(any(Training.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        Training result = service.create(traineeId, trainerId, "Fitness session", typeId, date, 60);
+        assertAll(
+                () -> assertSame(trainee, result.getTrainee()),
+                () -> assertSame(trainer, result.getTrainer()),
+                () -> assertSame(type, result.getTrainingType()),
+                () -> assertEquals("Fitness session", result.getTrainingName()),
+                () -> assertEquals(date, result.getTrainingDate()),
+                () -> assertEquals(60, result.getTrainingDuration()));
+        verify(trainingDao).create(same(result));
     }
 
     @Test
-    void shouldFindTrainingById() {
-        assertSame(training, trainingService.findById(training.getId()));
+    void shouldRejectMissingTrainee() {
+        when(traineeService.findById(traineeId)).thenThrow(new NoSuchElementException());
+        assertThrows(NoSuchElementException.class,
+                () -> service.create(traineeId, trainerId, "Fitness session", typeId, date, 60));
+        verify(trainingDao, never()).create(any(Training.class));
     }
 
     @Test
-    void shouldFindAllTrainings() {
-        var result = trainingService.findAll();
-
-        assertEquals(1, result.size());
-        assertTrue(result.contains(training));
-    }
-
-    @Test
-    void shouldRejectNonexistentTraining() {
-        assertThrows(NoSuchElementException.class, () -> trainingService.findById(UUID.randomUUID()));
-    }
-
-    @Test
-    void shouldRejectNonexistentTrainee() {
-        assertThrows(
-                NoSuchElementException.class,
-                () -> trainingService.create(
-                        UUID.randomUUID(),
-                        trainer.getId(),
-                        "Fitness session",
-                        trainingType,
-                        trainingDate,
-                        60
-                )
-        );
-        assertEquals(1, storage.size());
-    }
-
-    @Test
-    void shouldRejectNonexistentTrainer() {
-        assertThrows(
-                NoSuchElementException.class,
-                () -> trainingService.create(
-                        trainee.getId(),
-                        UUID.randomUUID(),
-                        "Fitness session",
-                        trainingType,
-                        trainingDate,
-                        60
-                )
-        );
-        assertEquals(1, storage.size());
-    }
-
-    @Test
-    void shouldRejectInvalidDuration() {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> trainingService.create(
-                        trainee.getId(),
-                        trainer.getId(),
-                        "Fitness session",
-                        trainingType,
-                        trainingDate,
-                        -10
-                )
-        );
-        assertEquals(1, storage.size());
-    }
-
-    @Test
-    void shouldRejectMissingTrainingName() {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> trainingService.create(
-                        trainee.getId(),
-                        trainer.getId(),
-                        "",
-                        trainingType,
-                        trainingDate,
-                        60
-                )
-        );
-
-        assertEquals(1, storage.size());
+    void shouldRejectMissingTrainer() {
+        when(trainerService.findById(trainerId)).thenThrow(new NoSuchElementException());
+        assertThrows(NoSuchElementException.class,
+                () -> service.create(traineeId, trainerId, "Fitness session", typeId, date, 60));
+        verify(trainingDao, never()).create(any(Training.class));
     }
 
     @Test
     void shouldRejectMissingTrainingType() {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> trainingService.create(
-                        trainee.getId(),
-                        trainer.getId(),
-                        "Fitness session",
-                        null,
-                        trainingDate,
-                        60
-                )
-        );
-
-        assertEquals(1, storage.size());
+        when(trainingTypeService.findById(typeId)).thenThrow(new NoSuchElementException());
+        assertThrows(NoSuchElementException.class,
+                () -> service.create(traineeId, trainerId, "Fitness session", typeId, date, 60));
+        verify(trainingDao, never()).create(any(Training.class));
     }
 
     @Test
-    void shouldRejectMissingTrainingDate() {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> trainingService.create(
-                        trainee.getId(),
-                        trainer.getId(),
-                        "Fitness session",
-                        trainingType,
-                        null,
-                        60
-                )
-        );
+    void shouldRejectEmptyTrainingName() {
+        for (String name : new String[]{null, "", "   "}) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> service.create(traineeId, trainerId, name, typeId, date, 60));
+        }
+        verify(trainingDao, never()).create(any(Training.class));
+    }
 
-        assertEquals(1, storage.size());
+    @Test
+    void shouldRejectNullTrainingType() {
+        assertThrows(IllegalArgumentException.class,
+                () -> service.create(traineeId, trainerId, "Fitness session", null, date, 60));
+        verify(trainingDao, never()).create(any(Training.class));
+    }
+
+    @Test
+    void shouldRejectNullTrainingDate() {
+        assertThrows(IllegalArgumentException.class,
+                () -> service.create(traineeId, trainerId, "Fitness session", typeId, null, 60));
+        verify(trainingDao, never()).create(any(Training.class));
+    }
+
+    @Test
+    void shouldRejectNonPositiveDuration() {
+        for (int duration : new int[]{0, -1}) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> service.create(traineeId, trainerId, "Fitness session", typeId, date, duration));
+        }
+        verify(trainingDao, never()).create(any(Training.class));
+    }
+
+    @Test
+    void shouldFindTrainingById() {
+        when(trainingDao.findById(trainingId)).thenReturn(Optional.of(training));
+        assertSame(training, service.findById(trainingId));
+    }
+
+    @Test
+    void shouldRejectMissingTrainingById() {
+        when(trainingDao.findById(trainingId)).thenReturn(Optional.empty());
+        assertThrows(NoSuchElementException.class, () -> service.findById(trainingId));
+    }
+
+    @Test
+    void shouldFindAllTrainings() {
+        when(trainingDao.findAll()).thenReturn(List.of(training));
+        assertEquals(List.of(training), service.findAll());
     }
 }

@@ -37,7 +37,7 @@ public class Trainee{
 
     protected Trainee() {}
 
-    public Trainee(User user, String firstName, String lastName, String username, String password, boolean active, LocalDate dateOfBirth, String address) {
+    public Trainee(User user, LocalDate dateOfBirth, String address) {
         this.user = user;
         this.dateOfBirth = dateOfBirth;
         this.address = address;

@@ -1,0 +1,98 @@
+package config;
+
+import com.epam.training.gym.facade.GymFacade;
+import com.epam.training.gym.model.Trainee;
+import com.epam.training.gym.model.Trainer;
+import com.epam.training.gym.model.Training;
+import com.epam.training.gym.model.TrainingType;
+import com.epam.training.gym.service.TraineeService;
+import com.epam.training.gym.service.TrainerService;
+import com.epam.training.gym.service.TrainingService;
+import com.epam.training.gym.service.TrainingTypeService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.*;
+
+public class GymFacadeTest {
+    private TraineeService trainees;
+    private TrainerService trainers;
+    private TrainingService trainings;
+    private TrainingTypeService types;
+    private GymFacade gym;
+    private final UUID id = UUID.randomUUID();
+    private final UUID otherId = UUID.randomUUID();
+    private final UUID typeId = UUID.randomUUID();
+
+    @BeforeEach
+    void setUp() {
+        trainees = mock(TraineeService.class);
+        trainers = mock(TrainerService.class);
+        trainings = mock(TrainingService.class);
+        types = mock(TrainingTypeService.class);
+        gym = new GymFacade(trainees, trainers, trainings, types);
+    }
+
+    @Test
+    void shouldDelegateTraineeOperations() {
+        Trainee trainee = mock(Trainee.class);
+        LocalDate dateOfBirth = LocalDate.of(2000, 1, 1);
+        when(trainees.create("Felipe", "Gomez", dateOfBirth, "Armenia")).thenReturn(trainee);
+        when(trainees.findById(id)).thenReturn(trainee);
+        when(trainees.findByUsername("Felipe.Gomez")).thenReturn(trainee);
+        when(trainees.findAll()).thenReturn(List.of(trainee));
+        when(trainees.update(id, "Felipe", "Lopez", dateOfBirth, "Calarca", false)).thenReturn(trainee);
+        assertSame(trainee, gym.createTrainee("Felipe", "Gomez", dateOfBirth, "Armenia"));
+        assertSame(trainee, gym.findTraineeById(id));
+        assertSame(trainee, gym.findTraineeByUsername("Felipe.Gomez"));
+        assertEquals(List.of(trainee), gym.findAllTrainees());
+        assertSame(trainee, gym.updateTrainee(id, "Felipe", "Lopez", dateOfBirth, "Calarca", false));
+        gym.deleteTrainee(id);
+        verify(trainees).delete(id);
+    }
+
+    @Test
+    void shouldDelegateTrainerOperations() {
+        Trainer trainer = mock(Trainer.class);
+        when(trainers.create("Ana", "Gomez", typeId)).thenReturn(trainer);
+        when(trainers.findById(id)).thenReturn(trainer);
+        when(trainers.findByUsername("Ana.Gomez")).thenReturn(trainer);
+        when(trainers.findAll()).thenReturn(List.of(trainer));
+        when(trainers.update(id, "Ana", "Lopez", false, typeId)).thenReturn(trainer);
+        assertSame(trainer, gym.createTrainer("Ana", "Gomez", typeId));
+        assertSame(trainer, gym.findTrainerById(id));
+        assertSame(trainer, gym.findTrainerByUsername("Ana.Gomez"));
+        assertEquals(List.of(trainer), gym.findAllTrainers());
+        assertSame(trainer, gym.updateTrainer(id, "Ana", "Lopez", false, typeId));
+    }
+
+    @Test
+    void shouldDelegateTrainingOperations() {
+        Training training = mock(Training.class);
+        LocalDateTime date = LocalDateTime.of(2026, 12, 10, 9, 30);
+        when(trainings.create(id, otherId, "Fitness session", typeId, date, 60)).thenReturn(training);
+        when(trainings.findById(id)).thenReturn(training);
+        when(trainings.findAll()).thenReturn(List.of(training));
+        assertSame(training, gym.createTraining(id, otherId, "Fitness session", typeId, date, 60));
+        assertSame(training, gym.findTrainingById(id));
+        assertEquals(List.of(training), gym.findAllTrainings());
+    }
+
+    @Test
+    void shouldDelegateTrainingTypeOperations() {
+        TrainingType type = mock(TrainingType.class);
+        when(types.findById(typeId)).thenReturn(type);
+        when(types.findByName("Fitness")).thenReturn(type);
+        when(types.findAll()).thenReturn(List.of(type));
+        assertSame(type, gym.findTrainingTypeById(typeId));
+        assertSame(type, gym.findTrainingTypeByName("Fitness"));
+        assertEquals(List.of(type), gym.findAllTrainingTypes());
+    }
+}

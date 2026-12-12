@@ -1,36 +1,32 @@
 package service;
 
-import com.epam.training.gym.dao.impl.TraineeDaoImpl;
-import com.epam.training.gym.dao.impl.TrainerDaoImpl;
+import com.epam.training.gym.dao.UserDao;
 import com.epam.training.gym.model.Trainee;
 import com.epam.training.gym.model.Trainer;
 import com.epam.training.gym.model.TrainingType;
+import com.epam.training.gym.model.User;
 import com.epam.training.gym.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class UserServiceTest {
 
     private UserService userService;
-    private TraineeDaoImpl traineeDao;
-    private TrainerDaoImpl trainerDao;
+    private UserDao userDao;
 
     @BeforeEach
     void setUp() {
-        traineeDao = new TraineeDaoImpl();
-        traineeDao.setStorage(new HashMap<>());
-
-        trainerDao = new TrainerDaoImpl();
-        trainerDao.setStorage(new HashMap<>());
+        userDao = mock(UserDao.class);
 
         userService = new UserService();
-        userService.setTraineeDao(traineeDao);
-        userService.setTrainerDao(trainerDao);
+        userService.setUserDao(userDao);
     }
 
 
@@ -61,34 +57,20 @@ public class UserServiceTest {
 
     @Test
     void shouldGenerateUsernameWithoutSuffix() {
+        when(userDao.findByUsername("Felipe.Gomez")).thenReturn(Optional.empty());
         String username = userService.generateUsername("Felipe", "Gomez");
+
         assertEquals("Felipe.Gomez", username);
     }
 
     @Test
     void shouldGenerateUsernameWithSuffix() {
-        Trainer trainer = new Trainer(
-                UUID.randomUUID(),
-                "Felipe",
-                "Gomez",
-                "Felipe.Gomez",
-                "Abc1234567",
-                true,
-                new TrainingType(UUID.randomUUID(), "Fitness")
-        );
-        Trainee trainee = new Trainee(
-                UUID.randomUUID(),
-                "Felipe",
-                "Gomez",
-                "Felipe.Gomez1",
-                "Abc1234567",
-                true,
-                null,
-                null
-        );
+        User firstUser = new User("Felipe", "Gomez", "Felipe.Gomez", "Abc1234567");
+        User secondUser = new User("Felipe", "Gomez", "Felipe.Gomez1", "Abc1234567");
 
-        trainerDao.create(trainer);
-        traineeDao.create(trainee);
+        when(userDao.findByUsername("Felipe.Gomez")).thenReturn(Optional.of(firstUser));
+        when(userDao.findByUsername("Felipe.Gomez1")).thenReturn(Optional.of(secondUser));
+        when(userDao.findByUsername("Felipe.Gomez2")).thenReturn(Optional.empty());
 
         String username = userService.generateUsername("Felipe", "Gomez");
         assertEquals("Felipe.Gomez2", username);

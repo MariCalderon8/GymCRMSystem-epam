@@ -1,8 +1,8 @@
 package service;
 
-import com.epam.training.gym.dao.impl.TraineeDaoImpl;
-import com.epam.training.gym.dao.impl.TrainerDaoImpl;
+import com.epam.training.gym.dao.TraineeDao;
 import com.epam.training.gym.model.Trainee;
+import com.epam.training.gym.model.User;
 import com.epam.training.gym.service.TraineeService;
 import com.epam.training.gym.service.UserService;
 
@@ -10,131 +10,115 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 public class TraineeServiceTest {
 
-    private TraineeService traineeService;
-    private Map<UUID, Trainee> storage;
+    private TraineeDao traineeDao;
+    private UserService userService;
+    private TraineeService service;
+    private UUID id;
     private Trainee trainee;
 
     @BeforeEach
     void setUp() {
-        storage = new HashMap<>();
-
-        TraineeDaoImpl traineeDao = new TraineeDaoImpl();
-        traineeDao.setStorage(storage);
-
-        TrainerDaoImpl trainerDao = new TrainerDaoImpl();
-        trainerDao.setStorage(new HashMap<>());
-
-        UserService userService = new UserService();
-        userService.setTraineeDao(traineeDao);
-        userService.setTrainerDao(trainerDao);
-
-        traineeService = new TraineeService();
-        traineeService.setTraineeDao(traineeDao);
-        traineeService.setUserService(userService);
-
-        trainee = new Trainee(
-                UUID.randomUUID(),
-                "Felipe",
-                "Gomez",
-                "Felipe.Gomez",
-                "Abc1234567",
-                true,
-                LocalDate.of(2000, 5, 15),
-                "Armenia"
-        );
-
-        storage.put(trainee.getId(), trainee);
+        traineeDao = mock(TraineeDao.class);
+        userService = mock(UserService.class);
+        service = new TraineeService();
+        service.setTraineeDao(traineeDao);
+        service.setUserService(userService);
+        id = UUID.randomUUID();
+        trainee = new Trainee(new User("Felipe", "Gomez", "Felipe.Gomez", "Abc1234567"), LocalDate.of(2000, 1, 1), "Armenia");
     }
 
     @Test
     void shouldCreateTrainee() {
-
-        Trainee result = traineeService.create(
-                "Maria",
-                "Lopez",
-                LocalDate.of(2001, 3, 10),
-                "Bogota"
-        );
-
-        assertNotNull(result.getId());
-        assertEquals("Maria.Lopez", result.getUsername());
-        assertEquals(10, result.getPassword().length());
-        assertEquals("Maria", result.getFirstName());
-        assertEquals("Lopez", result.getLastName());
-        assertEquals(LocalDate.of(2001, 3, 10), result.getDateOfBirth());
-        assertEquals("Bogota", result.getAddress());
-        assertTrue(result.isActive());
-        assertSame(result, storage.get(result.getId()));
+        when(userService.generateUsername("Felipe", "Gomez")).thenReturn("Felipe.Gomez");
+        when(userService.generatePassword()).thenReturn("Abc1234567");
+        when(traineeDao.create(any(Trainee.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        Trainee result = service.create("Felipe", "Gomez", LocalDate.of(2000, 1, 1), "Armenia");
+        assertAll(
+                () -> assertEquals("Felipe", result.getUser().getFirstName()),
+                () -> assertEquals("Gomez", result.getUser().getLastName()),
+                () -> assertEquals("Felipe.Gomez", result.getUser().getUsername()),
+                () -> assertEquals("Abc1234567", result.getUser().getPassword()),
+                () -> assertTrue(result.getUser().isActive()),
+                () -> assertEquals(LocalDate.of(2000, 1, 1), result.getDateOfBirth()),
+                () -> assertEquals("Armenia", result.getAddress()));
+        verify(traineeDao).create(same(result));
     }
 
     @Test
     void shouldFindTraineeById() {
-        assertSame(trainee, traineeService.findById(trainee.getId()));
+        when(traineeDao.findById(id)).thenReturn(Optional.of(trainee));
+        assertSame(trainee, service.findById(id));
+    }
+
+    @Test
+    void shouldRejectMissingTraineeById() {
+        when(traineeDao.findById(id)).thenReturn(Optional.empty());
+        assertThrows(NoSuchElementException.class, () -> service.findById(id));
     }
 
     @Test
     void shouldFindTraineeByUsername() {
-        assertSame(trainee, traineeService.findByUsername("Felipe.Gomez"));
+        when(traineeDao.findByUsername("Felipe.Gomez")).thenReturn(Optional.of(trainee));
+        assertSame(trainee, service.findByUsername("Felipe.Gomez"));
+    }
+
+    @Test
+    void shouldRejectMissingTraineeByUsername() {
+        when(traineeDao.findByUsername("missing")).thenReturn(Optional.empty());
+        assertThrows(NoSuchElementException.class, () -> service.findByUsername("missing"));
     }
 
     @Test
     void shouldFindAllTrainees() {
-        var result = traineeService.findAll();
-
-        assertEquals(1, result.size());
-        assertTrue(result.contains(trainee));
+        when(traineeDao.findAll()).thenReturn(List.of(trainee));
+        assertEquals(List.of(trainee), service.findAll());
     }
 
     @Test
-    void shouldUpdateTrainee() {
+    void shouldUpdateExistingTraineeWithoutChangingCredentials() {
+        when(traineeDao.findById(id)).thenReturn(Optional.of(trainee));
+        LocalDate birthDate = LocalDate.of(1999, 2, 1);
+        Trainee result = service.update(id, "Felipe Andres", "Lopez", birthDate, "Calarca", false);
+        assertSame(trainee, result);
+        assertAll(
+                () -> assertEquals("Felipe Andres", result.getUser().getFirstName()),
+                () -> assertEquals("Lopez", result.getUser().getLastName()),
+                () -> assertFalse(result.getUser().isActive()),
+                () -> assertEquals(birthDate, result.getDateOfBirth()),
+                () -> assertEquals("Calarca", result.getAddress()),
+                () -> assertEquals("Felipe.Gomez", result.getUser().getUsername()),
+                () -> assertEquals("Abc1234567", result.getUser().getPassword()));
+        verify(traineeDao, never()).create(any(Trainee.class));
+    }
 
-        Trainee result = traineeService.update(
-                trainee.getId(),
-                "Carlos",
-                "Perez",
-                LocalDate.of(2002, 6, 15),
-                "Medellin",
-                false
-        );
-
-        assertEquals(trainee.getId(), result.getId());
-        assertEquals(trainee.getUsername(), result.getUsername());
-        assertEquals(trainee.getPassword(), result.getPassword());
-
-        assertEquals("Carlos", result.getFirstName());
-        assertEquals("Perez", result.getLastName());
-        assertEquals(LocalDate.of(2002, 6, 15), result.getDateOfBirth());
-        assertEquals("Medellin", result.getAddress());
-        assertFalse(result.isActive());
-
-        assertSame(result, storage.get(trainee.getId()));
-        assertEquals(1, storage.size());
+    @Test
+    void shouldRejectUpdateOfMissingTrainee() {
+        when(traineeDao.findById(id)).thenReturn(Optional.empty());
+        assertThrows(NoSuchElementException.class,
+                () -> service.update(id, "Felipe", "Gomez", null, null, true));
     }
 
     @Test
     void shouldDeleteTrainee() {
-        traineeService.delete(trainee.getId());
-        assertTrue(storage.isEmpty());
+        when(traineeDao.deleteById(id)).thenReturn(true);
+        assertDoesNotThrow(() -> service.delete(id));
+        verify(traineeDao).deleteById(id);
     }
 
     @Test
-    void shouldRejectNonexistentTrainee() {
-        UUID id = UUID.randomUUID();
-        assertAll(
-                () -> assertThrows(NoSuchElementException.class, () -> traineeService.findById(id)),
-                () -> assertThrows(NoSuchElementException.class, () -> traineeService.findByUsername("Unknown.User")),
-                () -> assertThrows(NoSuchElementException.class, () -> traineeService.delete(id))
-        );
-
-        assertEquals(1, storage.size());
+    void shouldRejectDeletionOfMissingTrainee() {
+        when(traineeDao.deleteById(id)).thenReturn(false);
+        assertThrows(NoSuchElementException.class, () -> service.delete(id));
     }
 }

@@ -38,7 +38,7 @@ public class TraineeService{
         String password = userService.generatePassword();
 
         User user = new User(firstName, lastName, username, password);
-        Trainee trainee = new Trainee(user, firstName, lastName, username, password, true, dateOfBirth, address);
+        Trainee trainee = new Trainee(user, dateOfBirth, address);
         Trainee created = traineeDao.create(trainee);
 
         LOGGER.log(Level.INFO, "Trainee created successfully. ID: {0}", trainee.getId());
