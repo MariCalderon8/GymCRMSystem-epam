@@ -4,6 +4,8 @@ import com.epam.training.gym.dao.TrainingTypeDao;
 import com.epam.training.gym.model.TrainingType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -14,6 +16,8 @@ import java.util.UUID;
 public class TrainingTypeDaoImpl implements TrainingTypeDao {
 
     private final EntityManager entityManager;
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(TrainingTypeDaoImpl.class);
 
     public TrainingTypeDaoImpl(EntityManager entityManager) {
         this.entityManager = entityManager;
@@ -35,6 +39,7 @@ public class TrainingTypeDaoImpl implements TrainingTypeDao {
 
     @Override
     public List<TrainingType> findAll() {
+        LOGGER.debug("Finding all training types");
         return entityManager.createQuery("SELECT t FROM TrainingType t", TrainingType.class)
                 .getResultList();
     }

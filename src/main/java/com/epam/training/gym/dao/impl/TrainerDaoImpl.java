@@ -4,6 +4,8 @@ import com.epam.training.gym.dao.TrainerDao;
 import com.epam.training.gym.model.Trainer;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Repository;
@@ -19,6 +21,8 @@ public class TrainerDaoImpl extends BaseDao<Trainer> implements TrainerDao {
             JOIN FETCH t.specialization
             """;
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(TrainerDaoImpl.class);
+
     public TrainerDaoImpl(EntityManager entityManager) {
         super(entityManager, Trainer.class, SELECT_QUERY);
     }
@@ -31,6 +35,8 @@ public class TrainerDaoImpl extends BaseDao<Trainer> implements TrainerDao {
 
     @Override
     public List<Trainer> findUnassignedByTraineeId(UUID traineeId) {
+        LOGGER.debug("Finding unassigned trainers for trainee ID: {}", traineeId);
+
         return entityManager.createQuery("""
                         SELECT trainer FROM Trainer trainer
                         JOIN FETCH trainer.user trainerUser

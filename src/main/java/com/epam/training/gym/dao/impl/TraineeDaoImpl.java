@@ -3,9 +3,8 @@ package com.epam.training.gym.dao.impl;
 import com.epam.training.gym.dao.TraineeDao;
 import com.epam.training.gym.model.Trainee;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
@@ -14,6 +13,8 @@ import java.util.*;
 public class TraineeDaoImpl extends BaseDao<Trainee> implements TraineeDao {
 
     private static final String SELECT_QUERY = "SELECT t FROM Trainee t JOIN FETCH t.user";
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(TraineeDaoImpl.class);
 
     public TraineeDaoImpl(EntityManager entityManager) {
         super(entityManager, Trainee.class, SELECT_QUERY);
@@ -26,6 +27,7 @@ public class TraineeDaoImpl extends BaseDao<Trainee> implements TraineeDao {
 
     @Override
     public boolean deleteByUsername(String username) {
+        LOGGER.debug("Deleting trainee by username");
         Optional<Trainee> trainee = findByUsername(username);
 
         if (trainee.isEmpty()) {

@@ -1,6 +1,8 @@
 package com.epam.training.gym.config;
 
 import jakarta.persistence.EntityManagerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -18,11 +20,14 @@ import java.util.Properties;
 @EnableTransactionManagement
 public class PersistenceConfig {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(PersistenceConfig.class);
+
     /**
      * Configures the database connection.
      */
     @Bean
     public DataSource dataSource(Environment environment) {
+        LOGGER.info("Configuring PostgreSQL data source");
         DriverManagerDataSource dataSource = new DriverManagerDataSource();
         dataSource.setDriverClassName("org.postgresql.Driver");
         dataSource.setUrl(environment.getRequiredProperty("db.url"));
