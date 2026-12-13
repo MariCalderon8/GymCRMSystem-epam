@@ -13,44 +13,18 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @Repository
-public class TraineeDaoImpl implements TraineeDao {
+public class TraineeDaoImpl extends BaseDao<Trainee> implements TraineeDao {
 
-    private final EntityManager entityManager;
+    private static final String SELECT_QUERY = "SELECT t FROM Trainee t JOIN FETCH t.user";
 
     public TraineeDaoImpl(EntityManager entityManager) {
-        this.entityManager = entityManager;
-    }
-
-    @Override
-    public Trainee create(Trainee trainee) {
-        entityManager.persist(trainee);
-        return trainee;
-    }
-
-    @Override
-    public Optional<Trainee> findById(UUID id) {
-        return entityManager.createQuery("SELECT t FROM Trainee t JOIN FETCH t.user WHERE t.id = :id", Trainee.class)
-                .setParameter("id", id)
-                .getResultList()
-                .stream()
-                .findFirst();
+        super(entityManager, Trainee.class, SELECT_QUERY);
     }
 
     @Override
     public Optional<Trainee> findByUsername(String username) {
-        return entityManager.createQuery("SELECT t FROM Trainee t JOIN FETCH t.user WHERE t.user.username = :username", Trainee.class)
-                .setParameter("username", username)
-                .getResultList()
-                .stream()
-                .findFirst();
+        return findOne("t.user.username = :username", "username", username);
     }
-
-    @Override
-    public List<Trainee> findAll() {
-        return entityManager.createQuery("SELECT t FROM Trainee t JOIN FETCH t.user", Trainee.class)
-                .getResultList();
-    }
-
 
     @Override
     public boolean deleteByUsername(String username) {

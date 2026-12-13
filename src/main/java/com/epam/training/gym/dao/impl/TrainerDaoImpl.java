@@ -13,42 +13,22 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @Repository
-public class TrainerDaoImpl implements TrainerDao {
+public class TrainerDaoImpl extends BaseDao<Trainer> implements TrainerDao {
 
-    private final EntityManager entityManager;
+    private static final String SELECT_QUERY = """
+            SELECT t FROM Trainer t
+            JOIN FETCH t.user
+            JOIN FETCH t.specialization
+            """;
 
     public TrainerDaoImpl(EntityManager entityManager) {
-        this.entityManager = entityManager;
-    }
-
-    @Override
-    public Trainer create(Trainer trainer) {
-        entityManager.persist(trainer);
-        return trainer;
-    }
-
-    @Override
-    public Optional<Trainer> findById(UUID id) {
-        return entityManager.createQuery("SELECT t FROM Trainer t JOIN FETCH t.user JOIN FETCH t.specialization WHERE t.id = :id", Trainer.class)
-                .setParameter("id", id)
-                .getResultList()
-                .stream()
-                .findFirst();
+        super(entityManager, Trainer.class, SELECT_QUERY);
     }
 
     @Override
     public Optional<Trainer> findByUsername(String username) {
-        return entityManager.createQuery("SELECT t FROM Trainer t JOIN FETCH t.user JOIN FETCH t.specialization WHERE t.user.username = :username", Trainer.class)
-                .setParameter("username", username)
-                .getResultList()
-                .stream()
-                .findFirst();
-    }
-
-    @Override
-    public List<Trainer> findAll() {
-        return entityManager.createQuery("SELECT t FROM Trainer t JOIN FETCH t.user JOIN FETCH t.specialization", Trainer.class)
-                .getResultList();
+        return findOne("t.user.username = :username",
+                "username", username);
     }
 
     @Override

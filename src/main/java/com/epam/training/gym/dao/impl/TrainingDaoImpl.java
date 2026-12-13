@@ -3,7 +3,6 @@ package com.epam.training.gym.dao.impl;
 import com.epam.training.gym.dao.TrainingDao;
 import com.epam.training.gym.model.Training;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Repository;
 
@@ -11,43 +10,19 @@ import java.time.LocalDate;
 import java.util.*;
 
 @Repository
-public class TrainingDaoImpl implements TrainingDao {
+public class TrainingDaoImpl extends BaseDao<Training> implements TrainingDao {
 
-    private final EntityManager entityManager;
+    private static final String SELECT_QUERY = """
+            SELECT t FROM Training t
+            JOIN FETCH t.trainee trainee
+            JOIN FETCH trainee.user traineeUser
+            JOIN FETCH t.trainer trainer
+            JOIN FETCH trainer.user trainerUser
+            JOIN FETCH t.trainingType type
+            """;
 
     public TrainingDaoImpl(EntityManager entityManager) {
-        this.entityManager = entityManager;
-    }
-
-    @Override
-    public Training create(Training training) {
-        entityManager.persist(training);
-        return training;
-    }
-
-    @Override
-    public Optional<Training> findById(UUID id) {
-        return entityManager.createQuery("""
-                SELECT t FROM Training t
-                JOIN FETCH t.trainee tr
-                JOIN FETCH tr.user
-                JOIN FETCH t.trainer tn
-                JOIN FETCH tn.user
-                JOIN FETCH t.trainingType
-                WHERE t.id = :id
-                """, Training.class).setParameter("id", id).getResultList().stream().findFirst();
-    }
-
-    @Override
-    public List<Training> findAll() {
-        return entityManager.createQuery("""
-                SELECT t FROM Training t
-                JOIN FETCH t.trainee tr
-                JOIN FETCH tr.user
-                JOIN FETCH t.trainer tn
-                JOIN FETCH tn.user
-                JOIN FETCH t.trainingType
-                """, Training.class).getResultList();
+        super(entityManager, Training.class, SELECT_QUERY);
     }
 
     @Override
