@@ -1,13 +1,12 @@
 package com.epam.training.gym.service;
 
-import com.epam.training.gym.dao.TraineeDao;
-import com.epam.training.gym.dao.TrainerDao;
 import com.epam.training.gym.dao.TrainingDao;
 import com.epam.training.gym.model.Trainee;
 import com.epam.training.gym.model.Trainer;
 import com.epam.training.gym.model.Training;
 import com.epam.training.gym.model.TrainingType;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,8 +15,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 @Service
 public class TrainingService {
@@ -27,7 +24,7 @@ public class TrainingService {
     private final TrainerService trainerService;
     private final TrainingTypeService trainingTypeService;
 
-    private static final Logger LOGGER = Logger.getLogger(TrainingService.class.getName());
+    private static final Logger LOGGER = LoggerFactory.getLogger(TrainingService.class.getName());
 
     public TrainingService(TrainingDao trainingDao, TraineeService traineeService, TrainerService trainerService, TrainingTypeService trainingTypeService) {
         this.trainingDao = trainingDao;
@@ -40,22 +37,22 @@ public class TrainingService {
     public Training create(UUID traineeId, UUID trainerId, String name, UUID trainingTypeId, LocalDateTime date, int duration) {
 
         if (name == null || name.isBlank()) {
-            LOGGER.warning("Training name is required");
+            LOGGER.warn("Training name is required");
             throw new IllegalArgumentException("Training name is required");
         }
 
         if (date == null) {
-            LOGGER.warning("Training date is required");
+            LOGGER.warn("Training date is required");
             throw new IllegalArgumentException("Training date is required");
         }
 
         if (duration <= 0) {
-            LOGGER.warning("Training duration must be positive");
+            LOGGER.warn("Training duration must be positive");
             throw new IllegalArgumentException("Training duration must be positive");
         }
 
         if (trainingTypeId == null) {
-            LOGGER.warning("Training type is required");
+            LOGGER.warn("Training type is required");
             throw new IllegalArgumentException("Training type is required");
         }
 
@@ -67,7 +64,7 @@ public class TrainingService {
 
         Training created = trainingDao.create(training);
 
-        LOGGER.log(Level.INFO, "Training registered for persistence. ID: {0}", created.getId());
+        LOGGER.info("Training registered for persistence. ID: {}", created.getId());
 
         return created;
     }
@@ -75,7 +72,7 @@ public class TrainingService {
     @Transactional(readOnly = true)
     public Training findById(UUID id) {
         return trainingDao.findById(id).orElseThrow(() -> {
-            LOGGER.warning("Training not found");
+            LOGGER.warn("Training not found");
             return new NoSuchElementException("Training not found");
         });
     }
@@ -100,12 +97,12 @@ public class TrainingService {
     private void validateCriteria(String username, LocalDate fromDate, LocalDate toDate) {
 
         if (username == null || username.isBlank()) {
-            LOGGER.warning("Username is required");
+            LOGGER.warn("Username is required");
             throw new IllegalArgumentException("Username is required");
         }
 
         if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
-            LOGGER.warning("Invalid date range");
+            LOGGER.warn("Invalid date range");
             throw new IllegalArgumentException("Invalid date range");
         }
     }

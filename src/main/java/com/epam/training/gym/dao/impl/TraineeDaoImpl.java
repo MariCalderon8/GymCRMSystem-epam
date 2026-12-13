@@ -9,8 +9,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 @Repository
 public class TraineeDaoImpl extends BaseDao<Trainee> implements TraineeDao {

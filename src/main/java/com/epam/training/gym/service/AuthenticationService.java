@@ -2,11 +2,10 @@ package com.epam.training.gym.service;
 
 import com.epam.training.gym.dao.UserDao;
 import com.epam.training.gym.model.User;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.logging.Logger;
 
 @Service
 public class AuthenticationService {
@@ -14,7 +13,7 @@ public class AuthenticationService {
     private final UserDao userDao;
     private String loggedInUsername;
 
-    private static final Logger LOGGER = Logger.getLogger(AuthenticationService.class.getName());
+    private static final Logger LOGGER = LoggerFactory.getLogger(AuthenticationService.class.getName());
 
     public AuthenticationService(UserDao userDao) {
         this.userDao = userDao;
@@ -25,7 +24,7 @@ public class AuthenticationService {
         loggedInUsername = null;
 
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
-            LOGGER.warning("Authentication failed");
+            LOGGER.warn("Authentication failed");
             return false;
         }
 
@@ -38,7 +37,7 @@ public class AuthenticationService {
             loggedInUsername = username;
             LOGGER.info("Authentication successful");
         } else {
-            LOGGER.warning("Authentication failed");
+            LOGGER.warn("Authentication failed");
         }
 
         return authenticated;
@@ -59,7 +58,7 @@ public class AuthenticationService {
 
     public void requireAuthentication() {
         if (!isAuthenticated()) {
-            LOGGER.warning("Authentication required");
+            LOGGER.warn("Authentication required");
             throw new SecurityException("Authentication required");
         }
     }

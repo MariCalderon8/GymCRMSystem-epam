@@ -4,15 +4,14 @@ import com.epam.training.gym.dao.TrainerDao;
 import com.epam.training.gym.model.Trainer;
 import com.epam.training.gym.model.TrainingType;
 import com.epam.training.gym.model.User;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 @Service
 public class TrainerService{
@@ -21,7 +20,7 @@ public class TrainerService{
     private final UserService userService;
     private final TrainingTypeService trainingTypeService;
 
-    private static final Logger LOGGER = Logger.getLogger(TrainerService.class.getName());
+    private static final Logger LOGGER = LoggerFactory.getLogger(TrainerService.class.getName());
 
     public TrainerService(TrainerDao trainerDao, UserService userService, TrainingTypeService trainingTypeService) {
         this.trainerDao = trainerDao;
@@ -39,14 +38,14 @@ public class TrainerService{
         Trainer trainer = new Trainer(user, specialization);
         Trainer created = trainerDao.create(trainer);
 
-        LOGGER.log(Level.INFO, "Trainer created successfully. ID: {0}", created.getId());
+        LOGGER.info("Trainer created successfully. ID: {}", created.getId());
         return created;
     }
 
     @Transactional(readOnly = true)
     public Trainer findById(UUID trainerId) {
         return trainerDao.findById(trainerId).orElseThrow(() -> {
-            LOGGER.log(Level.WARNING, "Trainer not found. ID: {0}", trainerId);
+            LOGGER.warn("Trainer not found. ID: {}", trainerId);
             return new NoSuchElementException("Trainer not found");
         });
     }
@@ -54,7 +53,7 @@ public class TrainerService{
     @Transactional(readOnly = true)
     public Trainer findByUsername(String username) {
         return trainerDao.findByUsername(username).orElseThrow(() -> {
-            LOGGER.warning("Trainer not found by username");
+            LOGGER.warn("Trainer not found by username");
             return new NoSuchElementException("Trainer not found");
         });
     }
@@ -68,7 +67,7 @@ public class TrainerService{
     public Trainer update(UUID trainerId, String firstName, String lastName, boolean active, UUID specializationId) {
         Trainer trainer = trainerDao.findById(trainerId)
                 .orElseThrow(() -> {
-                    LOGGER.warning("Trainer not found for update");
+                    LOGGER.warn("Trainer not found for update");
                     return new NoSuchElementException("Trainer not found");
                 });
 
@@ -84,7 +83,7 @@ public class TrainerService{
 
         trainer.setSpecialization(specialization);
 
-        LOGGER.log(Level.INFO, "Trainer updated successfully. ID: {0}", trainer.getId());
+        LOGGER.info("Trainer updated successfully. ID: {}", trainer.getId());
         return trainer;
     }
 }

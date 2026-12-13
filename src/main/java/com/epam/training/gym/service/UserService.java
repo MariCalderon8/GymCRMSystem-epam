@@ -1,16 +1,14 @@
 package com.epam.training.gym.service;
 
-import com.epam.training.gym.dao.TraineeDao;
-import com.epam.training.gym.dao.TrainerDao;
 import com.epam.training.gym.dao.UserDao;
 import com.epam.training.gym.model.User;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.util.NoSuchElementException;
-import java.util.logging.Logger;
 
 @Service
 public class UserService {
@@ -20,7 +18,7 @@ public class UserService {
     private static final int PASSWORD_LENGTH = 10;
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private final SecureRandom random = new SecureRandom();
-    private static final Logger LOGGER = Logger.getLogger(UserService.class.getName());
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserService.class.getName());
 
     public UserService(UserDao userDao) {
         this.userDao = userDao;
@@ -58,12 +56,12 @@ public class UserService {
     public void validateNames(String firstName, String lastName) {
 
         if (firstName == null || firstName.isBlank()) {
-            LOGGER.warning("User validation failed. First name is required");
+            LOGGER.warn("User validation failed. First name is required");
             throw new IllegalArgumentException("First name is required");
         }
 
         if (lastName == null || lastName.isBlank()) {
-            LOGGER.warning("User validation failed. Last name is required");
+            LOGGER.warn("User validation failed. Last name is required");
             throw new IllegalArgumentException("Last name is required");
         }
     }
@@ -71,23 +69,23 @@ public class UserService {
     @Transactional
     public void changePassword(String username, String oldPassword, String newPassword){
         if (newPassword == null || newPassword.isBlank()) {
-            LOGGER.warning("New password is required");
+            LOGGER.warn("New password is required");
             throw new IllegalArgumentException("New password is required");
         }
 
         User user = userDao.findByUsername(username).orElseThrow(() -> new NoSuchElementException("User not found"));
         if (oldPassword == null || !oldPassword.equals(user.getPassword())) {
-            LOGGER.warning("Password change rejected");
+            LOGGER.warn("Password change rejected");
             throw new IllegalArgumentException("Incorrect current password");
         }
 
         if (newPassword.equals(oldPassword)) {
-            LOGGER.warning("Password change rejected");
+            LOGGER.warn("Password change rejected");
             throw new IllegalArgumentException("New password must be different");
         }
 
         if (newPassword.length() < PASSWORD_LENGTH) {
-            LOGGER.warning("Password change rejected");
+            LOGGER.warn("Password change rejected");
             throw new IllegalArgumentException(
                     "Password should be at least " + PASSWORD_LENGTH + " characters");
         }
@@ -100,7 +98,7 @@ public class UserService {
         User user = userDao.findByUsername(username).orElseThrow(() -> new NoSuchElementException("User not found"));
 
         if (user.isActive() == active) {
-            LOGGER.warning("User status change rejected");
+            LOGGER.warn("User status change rejected");
             throw new IllegalStateException(active ? "User is already active" : "User is already inactive");
         }
 

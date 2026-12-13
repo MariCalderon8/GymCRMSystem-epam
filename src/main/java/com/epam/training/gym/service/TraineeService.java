@@ -5,7 +5,8 @@ import com.epam.training.gym.dao.TrainerDao;
 import com.epam.training.gym.model.Trainee;
 import com.epam.training.gym.model.Trainer;
 import com.epam.training.gym.model.User;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,8 +14,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 @Service
 public class TraineeService{
@@ -23,7 +22,7 @@ public class TraineeService{
     private final TrainerDao trainerDao;
     private final UserService userService;
 
-    private static final Logger LOGGER = Logger.getLogger(TraineeService.class.getName());
+    private static final Logger LOGGER = LoggerFactory.getLogger(TraineeService.class.getName());
 
     public TraineeService(TraineeDao traineeDao, TrainerDao trainerDao, UserService userService) {
         this.traineeDao = traineeDao;
@@ -40,14 +39,14 @@ public class TraineeService{
         Trainee trainee = new Trainee(user, dateOfBirth, address);
         Trainee created = traineeDao.create(trainee);
 
-        LOGGER.log(Level.INFO, "Trainee created successfully. ID: {0}", trainee.getId());
+        LOGGER.info("Trainee created successfully. ID: {}", trainee.getId());
         return created;
     }
 
     @Transactional(readOnly = true)
     public Trainee findById(UUID traineeId) {
         return traineeDao.findById(traineeId).orElseThrow(() -> {
-            LOGGER.log(Level.WARNING, "Trainee not found. ID: {0}", traineeId);
+            LOGGER.warn("Trainee not found. ID: {}", traineeId);
             return new NoSuchElementException("Trainee not found");
         });
     }
@@ -55,7 +54,7 @@ public class TraineeService{
     @Transactional(readOnly = true)
     public Trainee findByUsername(String username) {
         return traineeDao.findByUsername(username).orElseThrow(() -> {
-            LOGGER.warning("Trainee not found by username");
+            LOGGER.warn("Trainee not found by username");
             return new NoSuchElementException("Trainee not found");
         });
     }
@@ -69,7 +68,7 @@ public class TraineeService{
     public Trainee update(UUID traineeId, String firstName, String lastName, LocalDate dateOfBirth, String address, boolean active) {
         Trainee trainee = traineeDao.findById(traineeId)
                 .orElseThrow(() -> {
-                    LOGGER.warning("Trainee not found for update");
+                    LOGGER.warn("Trainee not found for update");
                     return new NoSuchElementException("Trainee not found");
                 });
 
@@ -83,14 +82,14 @@ public class TraineeService{
         trainee.setDateOfBirth(dateOfBirth);
         trainee.setAddress(address);
 
-        LOGGER.log(Level.INFO, "Trainee updated successfully. ID: {0}", trainee.getId());
+        LOGGER.info("Trainee updated successfully. ID: {}", trainee.getId());
         return trainee;
     }
 
     @Transactional
     public void delete(String username) {
         if (!traineeDao.deleteByUsername(username)) {
-            LOGGER.warning("Trainee not found");
+            LOGGER.warn("Trainee not found");
             throw new NoSuchElementException("Trainee not found");
         }
 
@@ -106,7 +105,7 @@ public class TraineeService{
     @Transactional
     public List<Trainer> updateTrainers(String username, List<String> trainerUsernames) {
         if (trainerUsernames == null || trainerUsernames.stream().anyMatch(name -> name == null || name.isBlank())) {
-            LOGGER.warning("Invalid trainers list");
+            LOGGER.warn("Invalid trainers list");
             throw new IllegalArgumentException("Invalid trainers list");
         }
 
