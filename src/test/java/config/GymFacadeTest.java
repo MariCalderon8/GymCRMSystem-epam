@@ -1,10 +1,7 @@
 package config;
 
 import com.epam.training.gym.facade.GymFacade;
-import com.epam.training.gym.model.Trainee;
-import com.epam.training.gym.model.Trainer;
-import com.epam.training.gym.model.Training;
-import com.epam.training.gym.model.TrainingType;
+import com.epam.training.gym.model.*;
 import com.epam.training.gym.service.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 public class GymFacadeTest {
+
+    private UserService users;
     private TraineeService trainees;
     private TrainerService trainers;
     private TrainingService trainings;
@@ -30,19 +29,23 @@ public class GymFacadeTest {
 
     @BeforeEach
     void setUp() {
+        users = mock(UserService.class);
         trainees = mock(TraineeService.class);
         trainers = mock(TrainerService.class);
         trainings = mock(TrainingService.class);
         types = mock(TrainingTypeService.class);
         authentication = mock(AuthenticationService.class);
-        gym = new GymFacade(trainees, trainers, trainings, types, authentication);
+        gym = new GymFacade(users, trainees, trainers, trainings, types, authentication);
     }
 
     @Test
     void shouldDelegateTraineeOperations() {
         Trainee trainee = mock(Trainee.class);
         LocalDate dateOfBirth = LocalDate.of(2000, 1, 1);
+        User user = mock(User.class);
 
+        when(trainee.getUser()).thenReturn(user);
+        when(user.getUsername()).thenReturn("Felipe.Gomez");
         when(trainees.create("Felipe", "Gomez", dateOfBirth, "Armenia")).thenReturn(trainee);
         when(trainees.findById(id)).thenReturn(trainee);
         when(trainees.findByUsername("Felipe.Gomez")).thenReturn(trainee);

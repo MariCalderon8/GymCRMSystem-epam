@@ -15,13 +15,15 @@ import java.util.UUID;
 @Component
 public class GymFacade {
 
+    private final UserService userService;
     private final TraineeService traineeService;
     private final TrainerService trainerService;
     private final TrainingService trainingService;
     private final TrainingTypeService trainingTypeService;
     private final AuthenticationService authenticationService;
 
-    public GymFacade(TraineeService traineeService, TrainerService trainerService, TrainingService trainingService, TrainingTypeService trainingTypeService, AuthenticationService authenticationService) {
+    public GymFacade(UserService userService, TraineeService traineeService, TrainerService trainerService, TrainingService trainingService, TrainingTypeService trainingTypeService, AuthenticationService authenticationService) {
+        this.userService = userService;
         this.traineeService = traineeService;
         this.trainerService = trainerService;
         this.trainingService = trainingService;
@@ -46,6 +48,14 @@ public class GymFacade {
     public String getLoggedInUsername() {
         return authenticationService.getLoggedInUsername();
     }
+
+    // USER OPERATIONS
+
+    public void changePassword(String username, String oldPassword, String newPassword) {
+        authenticationService.requireAuthentication();
+        userService.changePassword(username, oldPassword, newPassword);
+    }
+
 
     // TRAINEE OPERATIONS
 

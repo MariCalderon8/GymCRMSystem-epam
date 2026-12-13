@@ -9,6 +9,7 @@ import com.epam.training.gym.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -74,5 +75,25 @@ public class UserServiceTest {
 
         String username = userService.generateUsername("Felipe", "Gomez");
         assertEquals("Felipe.Gomez2", username);
+    }
+
+    @Test
+    void shouldChangePassword() {
+        User user = new User("Felipe", "Gomez", "Felipe.Gomez", "Abc1234567");
+
+        when(userDao.findByUsername("Felipe.Gomez")).thenReturn(Optional.of(user));
+        userService.changePassword("Felipe.Gomez", "Abc1234567", "Xyz1234567");
+
+        assertEquals("Xyz1234567", user.getPassword());
+        assertEquals("Felipe.Gomez", user.getUsername());
+    }
+
+    @Test
+    void shouldRejectPasswordChangeOfMissingUser() {
+        when(userDao.findByUsername("unknown")).thenReturn(Optional.empty());
+
+        assertThrows(NoSuchElementException.class,
+                () -> userService.changePassword("unknown", "Abc1234567", "Xyz1234567")
+        );
     }
 }

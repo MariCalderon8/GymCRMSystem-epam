@@ -3,10 +3,13 @@ package com.epam.training.gym.service;
 import com.epam.training.gym.dao.TraineeDao;
 import com.epam.training.gym.dao.TrainerDao;
 import com.epam.training.gym.dao.UserDao;
+import com.epam.training.gym.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
+import java.util.NoSuchElementException;
 import java.util.logging.Logger;
 
 @Service
@@ -50,6 +53,33 @@ public class UserService {
 
     private boolean usernameExists(String username) {
         return userDao.findByUsername(username).isPresent();
+    }
+
+    @Transactional
+    public void changePassword(String username, String oldPassword, String newPassword){
+        if (newPassword == null || newPassword.isBlank()) {
+            LOGGER.warning("New password is required");
+            throw new IllegalArgumentException("New password is required");
+        }
+
+        User user = userDao.findByUsername(username).orElseThrow(() -> new NoSuchElementException("User not found"));
+        if (oldPassword == null || !oldPassword.equals(user.getPassword())) {
+            LOGGER.warning("Password change rejected");
+            throw new IllegalArgumentException("Incorrect current password");
+        }
+
+        if (newPassword.equals(oldPassword)) {
+            LOGGER.warning("Password change rejected");
+            throw new IllegalArgumentException("New password must be different");
+        }
+
+        if (newPassword.length() < PASSWORD_LENGTH) {
+            LOGGER.warning("Password change rejected");
+            throw new IllegalArgumentException(
+                    "Password should be at least " + PASSWORD_LENGTH + " characters");
+        }
+        user.setPassword(newPassword);
+        LOGGER.info("Password changed successfully");
     }
 
     public void validateNames(String firstName, String lastName) {

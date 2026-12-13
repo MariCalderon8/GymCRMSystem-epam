@@ -129,6 +129,8 @@ public class GymApplication {
             9. List trainings
             10. Add training
             11. Find training
+            
+            12. Change password
 
             0. Logout
 
@@ -148,6 +150,7 @@ public class GymApplication {
                     case "9" -> printTrainings(gym.findAllTrainings());
                     case "10" -> addTraining();
                     case "11" -> findTraining();
+                    case "12" -> changePassword();
 
                     case "0" -> gym.logout();
 
@@ -289,6 +292,11 @@ public class GymApplication {
         }
 
         return types.get(selection - 1);
+    }
+
+    private void changePassword() {
+        gym.changePassword(askUsername(), ask("Current password:"), ask("New password:"));
+        System.out.println("Password changed successfully");
     }
 
     // OUTPUT HELPERS
