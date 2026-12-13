@@ -98,4 +98,29 @@ public class TrainingService {
         return trainingDao.findAll();
     }
 
+    @Transactional(readOnly = true)
+    public List<Training> findTraineeTrainings(String username, LocalDate fromDate, LocalDate toDate, String trainerName, String trainingType) {
+        validateCriteria(username, fromDate, toDate);
+        return trainingDao.findTraineeTrainings(username, fromDate, toDate, trainerName, trainingType);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Training> findTrainerTrainings(String username, LocalDate fromDate, LocalDate toDate, String traineeName) {
+        validateCriteria(username, fromDate, toDate);
+        return trainingDao.findTrainerTrainings(username, fromDate, toDate, traineeName);
+    }
+
+    private void validateCriteria(String username, LocalDate fromDate, LocalDate toDate) {
+
+        if (username == null || username.isBlank()) {
+            LOGGER.warning("Username is required");
+            throw new IllegalArgumentException("Username is required");
+        }
+
+        if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
+            LOGGER.warning("Invalid date range");
+            throw new IllegalArgumentException("Invalid date range");
+        }
+    }
+
 }

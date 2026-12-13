@@ -13,6 +13,7 @@ import com.epam.training.gym.service.TrainingTypeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -147,5 +148,45 @@ class TrainingServiceTest {
     void shouldFindAllTrainings() {
         when(trainingDao.findAll()).thenReturn(List.of(training));
         assertEquals(List.of(training), service.findAll());
+    }
+
+    @Test
+    void shouldFindTraineeTrainingsByCriteria() {
+        LocalDate fromDate = LocalDate.of(2026, 11, 25);
+        LocalDate toDate = LocalDate.of(2026, 11, 30);
+        Training training = mock(Training.class);
+
+        when(trainingDao.findTraineeTrainings("Felipito.Perez", fromDate, toDate, "Garcia", "Fitness")).thenReturn(List.of(training));
+
+        assertEquals(List.of(training), service.findTraineeTrainings("Felipito.Perez", fromDate, toDate, "Garcia", "Fitness"));
+    }
+
+    @Test
+    void shouldFindTrainerTrainingsByCriteria() {
+        LocalDate fromDate = LocalDate.of(2026, 11, 25);
+        LocalDate toDate = LocalDate.of(2026, 11, 30);
+        Training training = mock(Training.class);
+
+        when(trainingDao.findTrainerTrainings("Fulanito.Garcia", fromDate, toDate, "Felipito")).thenReturn(List.of(training));
+
+        assertEquals(List.of(training), service.findTrainerTrainings("Fulanito.Garcia", fromDate, toDate, "Felipito"));
+    }
+
+    @Test
+    void shouldFindTraineeTrainingsWithoutOptionalCriteria() {
+        Training training = mock(Training.class);
+
+        when(trainingDao.findTraineeTrainings("Felipito.Perez", null, null, null, null)).thenReturn(List.of(training));
+
+        assertEquals(List.of(training), service.findTraineeTrainings("Felipito.Perez", null, null, null, null));
+    }
+
+    @Test
+    void shouldFindTrainerTrainingsWithoutOptionalCriteria() {
+        Training training = mock(Training.class);
+
+        when(trainingDao.findTrainerTrainings("Fulanito.Garcia", null, null, null)).thenReturn(List.of(training));
+
+        assertEquals(List.of(training), service.findTrainerTrainings("Fulanito.Garcia", null, null, null));
     }
 }

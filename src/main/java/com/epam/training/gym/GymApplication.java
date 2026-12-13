@@ -129,11 +129,13 @@ public class GymApplication {
             9. List trainings
             10. Add training
             11. Find training
+            12. Find trainee trainings
+            13. Find trainer trainings
             
             USER
-            12. Change password
-            13. Activate user
-            14. Deactivate user
+            14. Change password
+            15. Activate user
+            16. Deactivate user
 
             0. Logout
 
@@ -153,12 +155,15 @@ public class GymApplication {
                     case "9" -> printTrainings(gym.findAllTrainings());
                     case "10" -> addTraining();
                     case "11" -> findTraining();
-                    case "12" -> changePassword();
-                    case "13" -> {
+                    case "12" -> findTraineeTrainings();
+                    case "13" -> findTrainerTrainings();
+
+                    case "14" -> changePassword();
+                    case "15" -> {
                         gym.activateUser(askUsername());
                         System.out.println("User activated successfully");
                     }
-                    case "14" -> {
+                    case "16" -> {
                         gym.deactivateUser(askUsername());
                         System.out.println("User deactivated successfully");
                     }
@@ -259,6 +264,30 @@ public class GymApplication {
         UUID id = UUID.fromString(ask("Training ID:"));
 
         printTraining(gym.findTrainingById(id));
+    }
+
+    private void findTraineeTrainings() {
+        printTrainings(gym.findTraineeTrainings(
+                askUsername(),
+                askOptionalDate("From date (yyyy-MM-dd, optional):"),
+                askOptionalDate("To date (yyyy-MM-dd, optional):"),
+                ask("Trainer name (optional):"),
+                ask("Training type (optional):")
+        ));
+    }
+
+    private void findTrainerTrainings() {
+        printTrainings(gym.findTrainerTrainings(
+                askUsername(),
+                askOptionalDate("From date (yyyy-MM-dd, optional):"),
+                askOptionalDate("To date (yyyy-MM-dd, optional):"),
+                ask("Trainee name (optional):")
+        ));
+    }
+
+    private LocalDate askOptionalDate(String message) {
+        String value = ask(message);
+        return value.isBlank() ? null : LocalDate.parse(value);
     }
 
     // USERS OPERATIONS

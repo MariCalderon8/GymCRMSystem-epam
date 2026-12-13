@@ -150,6 +150,16 @@ public class GymFacade {
         return trainingService.findAll();
     }
 
+    public List<Training> findTraineeTrainings(String username, LocalDate fromDate, LocalDate toDate, String trainerName, String trainingType) {
+        authenticationService.requireAuthentication();
+        return trainingService.findTraineeTrainings(username, fromDate, toDate, trainerName, trainingType);
+    }
+
+    public List<Training> findTrainerTrainings(String username, LocalDate fromDate, LocalDate toDate, String traineeName) {
+        authenticationService.requireAuthentication();
+        return trainingService.findTrainerTrainings(username, fromDate, toDate, traineeName);
+    }
+
     // TRAINING TYPE OPERATIONS
 
     public TrainingType findTrainingTypeById(UUID id) {

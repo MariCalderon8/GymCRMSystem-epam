@@ -165,9 +165,25 @@ public class GymFacadeTest {
         assertAll(
                 () -> assertThrows(SecurityException.class, () -> gym.findTrainingById(id)),
                 () -> assertThrows(SecurityException.class, () -> gym.findAllTrainings()),
-                () -> assertThrows(SecurityException.class, () -> gym.createTraining(id, otherId, "Fitness session", typeId, LocalDateTime.now(), 60))
+                () -> assertThrows(SecurityException.class, () -> gym.createTraining(id, otherId, "Fitness session", typeId, LocalDateTime.now(), 60)),
+                () -> assertThrows(SecurityException.class, () -> gym.findTraineeTrainings("Felipito.Perez", null, null, null, null)),
+                () -> assertThrows(SecurityException.class, () -> gym.findTrainerTrainings("Fulanito.Garcia", null, null, null))
         );
 
         verifyNoInteractions(trainings);
+    }
+
+    @Test
+    void shouldDelegateTrainingCriteriaOperations() {
+        LocalDate fromDate = LocalDate.of(2026, 11, 25);
+        LocalDate toDate = LocalDate.of(2026, 11, 30);
+        Training training = mock(Training.class);
+
+        when(trainings.findTraineeTrainings("Felipito.Perez", fromDate, toDate, "Garcia", "Fitness")).thenReturn(List.of(training));
+        when(trainings.findTrainerTrainings("Fulanito.Garcia", fromDate, toDate, "Felipito")).thenReturn(List.of(training));
+
+        assertEquals(List.of(training), gym.findTraineeTrainings("Felipito.Perez", fromDate, toDate, "Garcia", "Fitness"));
+        assertEquals(List.of(training), gym.findTrainerTrainings("Fulanito.Garcia", fromDate, toDate, "Felipito"));
+        verify(authentication, times(2)).requireAuthentication();
     }
 }
