@@ -1,6 +1,7 @@
 package com.epam.training.gym.service;
 
 import com.epam.training.gym.dao.UserDao;
+import com.epam.training.gym.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,7 @@ public class AuthenticationService {
 
         boolean authenticated = userDao.findByUsername(username)
                 .filter(user -> password.equals(user.getPassword()))
+                .filter(User::isActive)
                 .isPresent();
 
         if (authenticated) {

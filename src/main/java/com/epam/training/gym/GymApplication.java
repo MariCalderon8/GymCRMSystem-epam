@@ -130,7 +130,10 @@ public class GymApplication {
             10. Add training
             11. Find training
             
+            USER
             12. Change password
+            13. Activate user
+            14. Deactivate user
 
             0. Logout
 
@@ -151,6 +154,14 @@ public class GymApplication {
                     case "10" -> addTraining();
                     case "11" -> findTraining();
                     case "12" -> changePassword();
+                    case "13" -> {
+                        gym.activateUser(askUsername());
+                        System.out.println("User activated successfully");
+                    }
+                    case "14" -> {
+                        gym.deactivateUser(askUsername());
+                        System.out.println("User deactivated successfully");
+                    }
 
                     case "0" -> gym.logout();
 
@@ -251,6 +262,13 @@ public class GymApplication {
         printTraining(gym.findTrainingById(id));
     }
 
+    // USERS OPERATIONS
+
+    private void changePassword() {
+        gym.changePassword(askUsername(), ask("Current password:"), ask("New password:"));
+        System.out.println("Password changed successfully");
+    }
+
     // INPUT HELPERS
 
     private String ask(String prompt) {
@@ -294,10 +312,6 @@ public class GymApplication {
         return types.get(selection - 1);
     }
 
-    private void changePassword() {
-        gym.changePassword(askUsername(), ask("Current password:"), ask("New password:"));
-        System.out.println("Password changed successfully");
-    }
 
     // OUTPUT HELPERS
 

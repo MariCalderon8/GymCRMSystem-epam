@@ -56,6 +56,18 @@ public class GymFacade {
         userService.changePassword(username, oldPassword, newPassword);
     }
 
+    public void activateUser(String username) {
+        authenticationService.requireAuthentication();
+        userService.changeActiveStatus(username, true);
+    }
+
+    public void deactivateUser(String username) {
+        authenticationService.requireAuthentication();
+        if (getLoggedInUsername().equals(username)) {
+            throw new IllegalStateException("Cannot deactivate your own account");
+        }
+        userService.changeActiveStatus(username, false);
+    }
 
     // TRAINEE OPERATIONS
 

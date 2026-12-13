@@ -96,4 +96,71 @@ public class UserServiceTest {
                 () -> userService.changePassword("unknown", "Abc1234567", "Xyz1234567")
         );
     }
+
+    @Test
+    void shouldActivateUser() {
+        User user = new User("Felipe", "Gomez",
+                "Felipe.Gomez", "Abc1234567");
+
+        user.setActive(false);
+
+        when(userDao.findByUsername("Felipe.Gomez"))
+                .thenReturn(Optional.of(user));
+
+        userService.changeActiveStatus("Felipe.Gomez", true);
+
+        assertTrue(user.isActive());
+    }
+
+    @Test
+    void shouldDeactivateUser() {
+        User user = new User("Felipe", "Gomez",
+                "Felipe.Gomez", "Abc1234567");
+
+        when(userDao.findByUsername("Felipe.Gomez"))
+                .thenReturn(Optional.of(user));
+
+        userService.changeActiveStatus("Felipe.Gomez", false);
+
+        assertFalse(user.isActive());
+    }
+
+    @Test
+    void shouldRejectActivationOfAlreadyActiveUser() {
+        User user = new User("Felipe", "Gomez",
+                "Felipe.Gomez", "Abc1234567");
+
+        when(userDao.findByUsername("Felipe.Gomez"))
+                .thenReturn(Optional.of(user));
+
+        assertThrows(IllegalStateException.class,
+                () -> userService.changeActiveStatus("Felipe.Gomez", true));
+
+        assertTrue(user.isActive());
+    }
+
+    @Test
+    void shouldRejectDeactivationOfAlreadyInactiveUser() {
+        User user = new User("Felipe", "Gomez",
+                "Felipe.Gomez", "Abc1234567");
+
+        user.setActive(false);
+
+        when(userDao.findByUsername("Felipe.Gomez"))
+                .thenReturn(Optional.of(user));
+
+        assertThrows(IllegalStateException.class,
+                () -> userService.changeActiveStatus("Felipe.Gomez", false));
+
+        assertFalse(user.isActive());
+    }
+
+    @Test
+    void shouldRejectStatusChangeOfMissingUser() {
+        when(userDao.findByUsername("unknown"))
+                .thenReturn(Optional.empty());
+
+        assertThrows(NoSuchElementException.class,
+                () -> userService.changeActiveStatus("unknown", true));
+    }
 }

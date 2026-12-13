@@ -55,6 +55,19 @@ public class UserService {
         return userDao.findByUsername(username).isPresent();
     }
 
+    public void validateNames(String firstName, String lastName) {
+
+        if (firstName == null || firstName.isBlank()) {
+            LOGGER.warning("User validation failed. First name is required");
+            throw new IllegalArgumentException("First name is required");
+        }
+
+        if (lastName == null || lastName.isBlank()) {
+            LOGGER.warning("User validation failed. Last name is required");
+            throw new IllegalArgumentException("Last name is required");
+        }
+    }
+
     @Transactional
     public void changePassword(String username, String oldPassword, String newPassword){
         if (newPassword == null || newPassword.isBlank()) {
@@ -82,16 +95,16 @@ public class UserService {
         LOGGER.info("Password changed successfully");
     }
 
-    public void validateNames(String firstName, String lastName) {
+    @Transactional
+    public void changeActiveStatus(String username, boolean active) {
+        User user = userDao.findByUsername(username).orElseThrow(() -> new NoSuchElementException("User not found"));
 
-        if (firstName == null || firstName.isBlank()) {
-            LOGGER.warning("User validation failed. First name is required");
-            throw new IllegalArgumentException("First name is required");
+        if (user.isActive() == active) {
+            LOGGER.warning("User status change rejected");
+            throw new IllegalStateException(active ? "User is already active" : "User is already inactive");
         }
 
-        if (lastName == null || lastName.isBlank()) {
-            LOGGER.warning("User validation failed. Last name is required");
-            throw new IllegalArgumentException("Last name is required");
-        }
+        user.setActive(active);
+        LOGGER.info("User status changed successfully");
     }
 }
