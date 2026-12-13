@@ -173,7 +173,6 @@ public class GymFacade {
     }
 
     public List<TrainingType> findAllTrainingTypes() {
-        authenticationService.requireAuthentication();
         return trainingTypeService.findAll();
     }
 

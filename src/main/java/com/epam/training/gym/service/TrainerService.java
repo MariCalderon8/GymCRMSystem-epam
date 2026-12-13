@@ -30,6 +30,7 @@ public class TrainerService{
 
     @Transactional
     public Trainer create(String firstName, String lastName, UUID specializationId) {
+        validateSpecialization(specializationId);
         TrainingType specialization = trainingTypeService.findById(specializationId);
         String username = userService.generateUsername(firstName, lastName);
         String password = userService.generatePassword();
@@ -65,6 +66,7 @@ public class TrainerService{
 
     @Transactional
     public Trainer update(UUID trainerId, String firstName, String lastName, boolean active, UUID specializationId) {
+        validateSpecialization(specializationId);
         Trainer trainer = trainerDao.findById(trainerId)
                 .orElseThrow(() -> {
                     LOGGER.warn("Trainer not found for update");
@@ -85,5 +87,12 @@ public class TrainerService{
 
         LOGGER.info("Trainer updated successfully. ID: {}", trainer.getId());
         return trainer;
+    }
+
+    private void validateSpecialization(UUID specializationId) {
+        if (specializationId == null) {
+            LOGGER.warn("Specialization is required");
+            throw new IllegalArgumentException("Specialization is required");
+        }
     }
 }
