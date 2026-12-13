@@ -111,14 +111,14 @@ public class TraineeServiceTest {
 
     @Test
     void shouldDeleteTrainee() {
-        when(traineeDao.deleteById(id)).thenReturn(true);
-        assertDoesNotThrow(() -> service.delete(id));
-        verify(traineeDao).deleteById(id);
+        when(traineeDao.deleteByUsername("Felipe.Gomez")).thenReturn(true);
+        service.delete("Felipe.Gomez");
+        verify(traineeDao).deleteByUsername("Felipe.Gomez");
     }
 
     @Test
     void shouldRejectDeletionOfMissingTrainee() {
-        when(traineeDao.deleteById(id)).thenReturn(false);
-        assertThrows(NoSuchElementException.class, () -> service.delete(id));
+        when(traineeDao.deleteByUsername("unknown")).thenReturn(false);
+        assertThrows(NoSuchElementException.class, () -> service.delete("unknown"));
     }
 }

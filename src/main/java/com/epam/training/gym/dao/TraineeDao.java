@@ -16,6 +16,6 @@ public interface TraineeDao {
 
     List<Trainee> findAll();
 
-    boolean deleteById(UUID id);
+    boolean deleteByUsername(String username);
 
 }

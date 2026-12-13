@@ -201,10 +201,9 @@ public class GymApplication {
 
     private void deleteTrainee() {
         String username = askUsername();
-        Trainee trainee = gym.findTraineeByUsername(username);
         boolean deletingLoggedUser = username.equals(gym.getLoggedInUsername());
 
-        gym.deleteTrainee(trainee.getId());
+        gym.deleteTrainee(username);
         System.out.println("Trainee deleted successfully");
         if (deletingLoggedUser && gym.isAuthenticated()) {
             gym.logout();

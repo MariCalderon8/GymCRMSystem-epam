@@ -95,11 +95,11 @@ public class GymFacade {
         return traineeService.update(traineeId, firstName, lastName, dateOfBirth, address, active);
     }
 
-    public void deleteTrainee(UUID traineeId) {
+    public void deleteTrainee(String username) {
         authenticationService.requireAuthentication();
-        Trainee trainee = traineeService.findById(traineeId);
+        Trainee trainee = traineeService.findByUsername(username);
         boolean deletingLoggedUser = trainee.getUser().getUsername().equals(authenticationService.getLoggedInUsername());
-        traineeService.delete(traineeId);
+        traineeService.delete(username);
 
         if (deletingLoggedUser) {
             authenticationService.logout();

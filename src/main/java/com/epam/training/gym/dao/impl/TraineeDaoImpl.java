@@ -54,13 +54,14 @@ public class TraineeDaoImpl implements TraineeDao {
 
 
     @Override
-    public boolean deleteById(UUID id) {
-        Trainee trainee = entityManager.find(Trainee.class, id);
-        if (trainee == null){
+    public boolean deleteByUsername(String username) {
+        Optional<Trainee> trainee = findByUsername(username);
+
+        if (trainee.isEmpty()) {
             return false;
         }
 
-        entityManager.remove(trainee);
+        entityManager.remove(trainee.get());
         return true;
     }
 }

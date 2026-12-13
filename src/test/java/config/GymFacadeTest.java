@@ -57,8 +57,8 @@ public class GymFacadeTest {
         assertSame(trainee, gym.findTraineeByUsername("Felipe.Gomez"));
         assertEquals(List.of(trainee), gym.findAllTrainees());
         assertSame(trainee, gym.updateTrainee(id, "Felipe", "Lopez", dateOfBirth, "Calarca", false));
-        gym.deleteTrainee(id);
-        verify(trainees).delete(id);
+        gym.deleteTrainee("Felipe.Gomez");
+        verify(trainees).delete("Felipe.Gomez");
     }
 
     @Test
@@ -139,7 +139,7 @@ public class GymFacadeTest {
                 () -> assertThrows(SecurityException.class, () -> gym.findTraineeByUsername("Felipe.Gomez")),
                 () -> assertThrows(SecurityException.class, () -> gym.findAllTrainees()),
                 () -> assertThrows(SecurityException.class, () -> gym.updateTrainee(id, "Felipe", "Gomez", null, null, true)),
-                () -> assertThrows(SecurityException.class, () -> gym.deleteTrainee(id))
+                () -> assertThrows(SecurityException.class, () -> gym.deleteTrainee("Felipe.Gomez"))
         );
         verifyNoInteractions(trainees);
     }

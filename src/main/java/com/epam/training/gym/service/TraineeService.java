@@ -89,12 +89,13 @@ public class TraineeService{
     }
 
     @Transactional
-    public void delete(UUID traineeId) {
-        if (!traineeDao.deleteById(traineeId)) {
-            LOGGER.log(Level.WARNING, "Cannot delete trainee. ID {0} not found", traineeId);
+    public void delete(String username) {
+        if (!traineeDao.deleteByUsername(username)) {
+            LOGGER.warning("Trainee not found");
             throw new NoSuchElementException("Trainee not found");
         }
-        LOGGER.info("Trainee deleted successfully.");
+
+        LOGGER.info("Trainee deletion deleted successfully");
     }
 
 }
