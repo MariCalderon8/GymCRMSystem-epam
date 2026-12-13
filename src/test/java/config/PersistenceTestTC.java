@@ -23,7 +23,7 @@ import java.nio.file.Path;
 import java.util.Map;
 
 
-@Tag("test-containers")
+@Tag("persistence")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public abstract class PersistenceTestTC {
 

@@ -4,23 +4,30 @@
 
 Gym CRM System is a Java application built with Spring Core to manage trainees, trainers, and training sessions.
 
-The project implements a layered architecture using Spring Dependency Injection (DI) and Inversion of Control (IoC). Data is stored in memory using Java Maps and initialized from an external file during application startup.
+The project implements a layered architecture using Spring Dependency Injection (DI) and Inversion of Control (IoC). Data is stored in a PostgreSQL database using Hibernate and Jakarta Persistence (JPA).
 
 ## Technologies
 
-- Java 21
-- Spring Framework (Spring Core)
+- Java 23
+- Spring Framework (Spring Core, Spring ORM)
+- Hibernate ORM
+- Jakarta Persistence (JPA)
+- PostgreSQL
 - Maven
 - JUnit 5
+- Mockito
+- Testcontainers
 
 ## Project Structure
 
 ```text
 GymCRMSystem/
 ├── config/
-│   └── application.properties
-├── data/
-│   └── preload-data
+│   ├── application.properties
+│   └── application.properties.example
+├── database/
+│   ├── schema.sql
+│   └── data.sql
 ├── src/
 │   ├── main/java/com/epam/training/gym/
 │   │   ├── config/
@@ -29,7 +36,10 @@ GymCRMSystem/
 │   │   ├── model/
 │   │   ├── service/
 │   │   └── GymApplication.java
-│   └── test/java/com/epam/training/gym/
+│   └── test/java/
+│       ├── config/
+│       ├── dao/
+│       └── service/
 ├── pom.xml
 └── README.md
 ```
@@ -38,8 +48,10 @@ GymCRMSystem/
 
 ### Prerequisites
 
-- JDK 21
+- JDK 23
 - Apache Maven
+- PostgreSQL
+- Docker (required for persistence tests)
 
 ### Build the Project
 
@@ -49,45 +61,90 @@ Open a terminal in the project root directory and run:
 mvn clean compile
 ```
 
+### Database Configuration
+
+1. Create a PostgreSQL database named `gym_crm`.
+2. Execute `database/schema.sql` in the database to create the tables.
+3. Execute `database/data.sql` to populate the database with initial data.
+4. Copy `config/application.properties.example` to `config/application.properties`.
+5. Configure the database connection and Hibernate properties.
+
+```properties
+# Database configuration
+db.url=jdbc:postgresql://localhost:5432/gym_crm
+db.username=postgres
+db.password=PASSWORD
+
+# Hibernate configuration
+hibernate.hbm2ddl.auto=validate
+hibernate.show_sql=false
+hibernate.format_sql=false
+```
+
+Replace the database credentials with your local configuration.
+
+All changes are persisted in PostgreSQL and remain available after the application is stopped.
+
 ### Run the Application
 
 1. Open the project in IntelliJ IDEA.
 2. Reload the Maven dependencies.
-3. Open `GymApplication.java`.
-4. Run the `main()` method.
+3. Make sure PostgreSQL is running and the database is configured.
+4. Open `GymApplication.java`.
+5. Run the `main()` method.
 
-Make sure the working directory is set to the project root so the application can access the external configuration and initialization files.
-
-### Storage Configuration
-
-The initial data file path is defined in `config/application.properties`:
-
-```properties
-gym.storage.path=data/preload-data
-```
-
-The application loads the predefined data at startup. All changes are stored in memory and are lost when the application is stopped.
+Make sure the working directory is set to the project root so the application can access the external configuration file.
 
 ## Running Tests
 
-To execute all automated tests, run:
+The project includes unit tests using JUnit 5 and Mockito, and persistence integration tests using Testcontainers.
+
+### All Tests
+
+To execute all automated tests, make sure Docker is running and execute:
 
 ```bash
 mvn clean test
 ```
 
-To measure code coverage in IntelliJ IDEA, right-click the test directory and select **Run with Coverage**.
+### Unit Tests
 
-The project has achieved over 80% line coverage.
+To execute only unit tests without starting Docker:
+
+```bash
+mvn clean test "-DexcludedGroups=persistence"
+```
+
+### Persistence Tests
+
+Persistence tests use Testcontainers to automatically start a temporary PostgreSQL 17 container and initialize the database schema.
+
+A single container and Spring persistence context are shared across the persistence test classes within the same JVM. Each test runs within an independent transaction that is rolled back after execution to ensure test isolation.
+
+To execute only persistence tests:
+
+1. Make sure Docker is installed and running.
+2. Open a terminal in the project root directory.
+3. Execute:
+
+```bash
+mvn clean test "-Dgroups=persistence"
+```
+
+No manual database configuration or initial data is required for these tests.
+
+### Code Coverage
+
+To measure code coverage in IntelliJ IDEA, right-click the test directory and select **Run with Coverage**.
 
 ## Architecture
 
 The application is organized into the following layers:
 
-- **Model:** Domain entities and their attributes.
-- **DAO:** In-memory data access and storage operations.
-- **Service:** Business logic, validation, and credential generation.
+- **Model:** Domain entities, attributes, and JPA relationships.
+- **DAO:** Database access and persistence operations using Hibernate and JPA.
+- **Service:** Business logic, validation, authentication, credential generation, and transaction management.
 - **Facade:** Unified entry point for application operations.
-- **Config:** Spring configuration and storage initialization.
+- **Config:** Spring configuration, database connection, and persistence configuration.
 
 Spring manages component dependencies through constructor-based and setter-based injection.
