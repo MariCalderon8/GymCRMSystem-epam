@@ -1,7 +1,6 @@
 package dao;
 
 import com.epam.training.gym.dao.TrainingTypeDao;
-import com.epam.training.gym.dao.impl.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.epam.training.gym.model.TrainingType;
