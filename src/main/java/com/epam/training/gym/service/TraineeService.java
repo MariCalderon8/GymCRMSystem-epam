@@ -1,7 +1,9 @@
 package com.epam.training.gym.service;
 
 import com.epam.training.gym.dao.TraineeDao;
+import com.epam.training.gym.dao.TrainerDao;
 import com.epam.training.gym.model.Trainee;
+import com.epam.training.gym.model.Trainer;
 import com.epam.training.gym.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,6 +20,7 @@ import java.util.logging.Logger;
 public class TraineeService{
 
     private TraineeDao traineeDao;
+    private TrainerDao trainerDao;
     private UserService userService;
 
     private static final Logger LOGGER = Logger.getLogger(TraineeService.class.getName());
@@ -27,6 +30,10 @@ public class TraineeService{
         this.traineeDao = traineeDao;
     }
 
+    @Autowired
+    public void setTrainerDao(TrainerDao trainerDao){
+        this.trainerDao = trainerDao;
+    }
     @Autowired
     public void setUserService(UserService userService) {
         this.userService = userService;
@@ -98,4 +105,29 @@ public class TraineeService{
         LOGGER.info("Trainee deletion deleted successfully");
     }
 
+    @Transactional(readOnly = true)
+    public List<Trainer> findUnassignedTrainers(String username) {
+        Trainee trainee = findByUsername(username);
+        return trainerDao.findUnassignedByTraineeId(trainee.getId());
+    }
+
+    @Transactional
+    public List<Trainer> updateTrainers(String username, List<String> trainerUsernames) {
+        if (trainerUsernames == null || trainerUsernames.stream().anyMatch(name -> name == null || name.isBlank())) {
+            LOGGER.warning("Invalid trainers list");
+            throw new IllegalArgumentException("Invalid trainers list");
+        }
+
+        Trainee trainee = findByUsername(username);
+        List<Trainer> trainers = trainerUsernames.stream()
+                .distinct()
+                .map(name -> trainerDao.findByUsername(name).orElseThrow(
+                        () -> new NoSuchElementException("Trainer not found"))
+                ).toList();
+
+        trainee.updateTrainers(trainers);
+        LOGGER.info("Trainer assignments prepared for persistence");
+
+        return trainee.getTrainers();
+    }
 }

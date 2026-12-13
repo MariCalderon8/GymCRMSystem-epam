@@ -16,4 +16,5 @@ public interface TrainerDao {
 
     List<Trainer> findAll();
 
+    List<Trainer> findUnassignedByTraineeId(UUID traineeId);
 }

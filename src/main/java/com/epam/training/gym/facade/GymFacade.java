@@ -176,4 +176,14 @@ public class GymFacade {
         authenticationService.requireAuthentication();
         return trainingTypeService.findAll();
     }
+
+    public List<Trainer> findUnassignedTrainers(String username) {
+        authenticationService.requireAuthentication();
+        return traineeService.findUnassignedTrainers(username);
+    }
+
+    public List<Trainer> updateTraineeTrainers(String username, List<String> trainerUsernames) {
+        authenticationService.requireAuthentication();
+        return traineeService.updateTrainers(username, trainerUsernames);
+    }
 }

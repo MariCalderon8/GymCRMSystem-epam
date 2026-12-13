@@ -1,7 +1,9 @@
 package service;
 
 import com.epam.training.gym.dao.TraineeDao;
+import com.epam.training.gym.dao.TrainerDao;
 import com.epam.training.gym.model.Trainee;
+import com.epam.training.gym.model.Trainer;
 import com.epam.training.gym.model.User;
 import com.epam.training.gym.service.TraineeService;
 import com.epam.training.gym.service.UserService;
@@ -22,6 +24,7 @@ import static org.mockito.Mockito.*;
 public class TraineeServiceTest {
 
     private TraineeDao traineeDao;
+    private TrainerDao trainerDao;
     private UserService userService;
     private TraineeService service;
     private UUID id;
@@ -30,9 +33,11 @@ public class TraineeServiceTest {
     @BeforeEach
     void setUp() {
         traineeDao = mock(TraineeDao.class);
+        trainerDao = mock(TrainerDao.class);
         userService = mock(UserService.class);
         service = new TraineeService();
         service.setTraineeDao(traineeDao);
+        service.setTrainerDao(trainerDao);
         service.setUserService(userService);
         id = UUID.randomUUID();
         trainee = new Trainee(new User("Felipe", "Gomez", "Felipe.Gomez", "Abc1234567"), LocalDate.of(2000, 1, 1), "Armenia");
@@ -120,5 +125,41 @@ public class TraineeServiceTest {
     void shouldRejectDeletionOfMissingTrainee() {
         when(traineeDao.deleteByUsername("unknown")).thenReturn(false);
         assertThrows(NoSuchElementException.class, () -> service.delete("unknown"));
+    }
+
+    @Test
+    void shouldFindUnassignedTrainers() {
+        Trainee trainee = mock(Trainee.class);
+        Trainer trainer = mock(Trainer.class);
+
+        when(trainee.getId()).thenReturn(id);
+        when(traineeDao.findByUsername("Felipe.Gomez")).thenReturn(Optional.of(trainee));
+        when(trainerDao.findUnassignedByTraineeId(id)).thenReturn(List.of(trainer));
+
+        assertEquals(List.of(trainer), service.findUnassignedTrainers("Felipe.Gomez"));
+    }
+
+    @Test
+    void shouldRejectUnassignedTrainersOfMissingTrainee() {
+        when(traineeDao.findByUsername("unknown")).thenReturn(Optional.empty());
+
+        assertThrows(NoSuchElementException.class,
+                () -> service.findUnassignedTrainers("unknown")
+        );
+
+        verifyNoInteractions(trainerDao);
+    }
+
+    @Test
+    void shouldAssignTrainersToTrainee() {
+        Trainer trainer = mock(Trainer.class);
+
+        when(trainer.getId()).thenReturn(UUID.randomUUID());
+        when(traineeDao.findByUsername("Felipe.Gomez")).thenReturn(Optional.of(trainee));
+        when(trainerDao.findByUsername("Ana.Gomez")).thenReturn(Optional.of(trainer));
+        List<Trainer> result = service.updateTrainers("Felipe.Gomez", List.of("Ana.Gomez"));
+
+        assertEquals(List.of(trainer), result);
+        assertEquals(List.of(trainer), trainee.getTrainers());
     }
 }

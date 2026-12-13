@@ -5,7 +5,9 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "trainees")
@@ -32,7 +34,11 @@ public class Trainee{
     @OneToMany(mappedBy = "trainee", cascade = CascadeType.REMOVE)
     private List<Training> trainings = new ArrayList<>();
 
-    @OneToMany(mappedBy = "trainee", orphanRemoval = true)
+    @OneToMany(
+            mappedBy = "trainee",
+            cascade = CascadeType.PERSIST,
+            orphanRemoval = true
+    )
     private List<TraineeTrainer> assignments = new ArrayList<>();
 
     protected Trainee() {}
@@ -65,5 +71,29 @@ public class Trainee{
 
     public void setAddress(String address) {
         this.address = address;
+    }
+
+    public List<Trainer> getTrainers() {
+        return assignments.stream()
+                .map(TraineeTrainer::getTrainer)
+                .toList();
+    }
+
+    public void updateTrainers(List<Trainer> trainers) {
+        Set<UUID> requestedIds = trainers.stream()
+                .map(Trainer::getId)
+                .collect(Collectors.toSet());
+
+        assignments.removeIf(assignment -> !requestedIds.contains(assignment.getTrainer().getId()));
+
+        Set<UUID> assignedIds = assignments.stream()
+                .map(assignment -> assignment.getTrainer().getId())
+                .collect(Collectors.toSet());
+
+        for (Trainer trainer : trainers) {
+            if (assignedIds.add(trainer.getId())) {
+                assignments.add(new TraineeTrainer(this, trainer));
+            }
+        }
     }
 }

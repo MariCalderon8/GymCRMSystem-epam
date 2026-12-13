@@ -52,4 +52,20 @@ public class TrainerDaoImpl implements TrainerDao {
                 .getResultList();
     }
 
+    @Override
+    public List<Trainer> findUnassignedByTraineeId(UUID traineeId) {
+        return entityManager.createQuery("""
+                        SELECT trainer FROM Trainer trainer
+                        JOIN FETCH trainer.user trainerUser
+                        JOIN FETCH trainer.specialization
+                        WHERE trainerUser.active = true
+                        AND NOT EXISTS (
+                            SELECT assignment FROM TraineeTrainer assignment
+                            WHERE assignment.trainee.id = :traineeId
+                            AND assignment.trainer = trainer
+                        )
+                        """, Trainer.class)
+                .setParameter("traineeId", traineeId)
+                .getResultList();
+    }
 }

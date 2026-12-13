@@ -8,6 +8,7 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 import java.util.UUID;
@@ -114,32 +115,34 @@ public class GymApplication {
 
             String option = ask("""
 
-            TRAINEES
-            1. List trainees
-            2. Find trainee
-            3. Update trainee
-            4. Delete trainee
+        TRAINEES
+        1. List trainees
+        2. Find trainee
+        3. Update trainee
+        4. Delete trainee
+        5. Find unassigned trainers
+        6. Update trainee trainers
 
-            TRAINERS
-            6. List trainers
-            7. Find trainer
-            8. Update trainer
-            
-            TRAININGS
-            9. List trainings
-            10. Add training
-            11. Find training
-            12. Find trainee trainings
-            13. Find trainer trainings
-            
-            USER
-            14. Change password
-            15. Activate user
-            16. Deactivate user
+        TRAINERS
+        7. List trainers
+        8. Find trainer
+        9. Update trainer
 
-            0. Logout
+        TRAININGS
+        10. List trainings
+        11. Add training
+        12. Find training
+        13. Find trainee trainings
+        14. Find trainer trainings
 
-            Select option:""");
+        USER
+        15. Change password
+        16. Activate user
+        17. Deactivate user
+
+        0. Logout
+
+        Select option:""");
 
             try {
                 switch (option) {
@@ -147,23 +150,25 @@ public class GymApplication {
                     case "2" -> findTrainee();
                     case "3" -> updateTrainee();
                     case "4" -> deleteTrainee();
+                    case "5" -> printTrainers(gym.findUnassignedTrainers(askUsername()));
+                    case "6" -> updateTraineeTrainers();
 
-                    case "6" -> printTrainers(gym.findAllTrainers());
-                    case "7" -> findTrainer();
-                    case "8" -> updateTrainer();
+                    case "7" -> printTrainers(gym.findAllTrainers());
+                    case "8" -> findTrainer();
+                    case "9" -> updateTrainer();
 
-                    case "9" -> printTrainings(gym.findAllTrainings());
-                    case "10" -> addTraining();
-                    case "11" -> findTraining();
-                    case "12" -> findTraineeTrainings();
-                    case "13" -> findTrainerTrainings();
+                    case "10" -> printTrainings(gym.findAllTrainings());
+                    case "11" -> addTraining();
+                    case "12" -> findTraining();
+                    case "13" -> findTraineeTrainings();
+                    case "14" -> findTrainerTrainings();
 
-                    case "14" -> changePassword();
-                    case "15" -> {
+                    case "15" -> changePassword();
+                    case "16" -> {
                         gym.activateUser(askUsername());
                         System.out.println("User activated successfully");
                     }
-                    case "16" -> {
+                    case "17" -> {
                         gym.deactivateUser(askUsername());
                         System.out.println("User deactivated successfully");
                     }
@@ -213,6 +218,21 @@ public class GymApplication {
         if (deletingLoggedUser && gym.isAuthenticated()) {
             gym.logout();
         }
+    }
+
+    private void updateTraineeTrainers() {
+        String username = askUsername();
+
+        String input = ask("Trainer usernames separated by commas (empty to remove all):");
+
+        List<String> trainerUsernames = input.isBlank()
+                ? List.of()
+                : Arrays.stream(input.split(",", -1))
+                .map(String::trim)
+                .toList();
+
+        printTrainers(gym.updateTraineeTrainers(username, trainerUsernames));
+        System.out.println("Trainer assignments updated successfully");
     }
 
     // TRAINER OPERATIONS
