@@ -5,10 +5,7 @@ import com.epam.training.gym.model.Trainee;
 import com.epam.training.gym.model.Trainer;
 import com.epam.training.gym.model.Training;
 import com.epam.training.gym.model.TrainingType;
-import com.epam.training.gym.service.TraineeService;
-import com.epam.training.gym.service.TrainerService;
-import com.epam.training.gym.service.TrainingService;
-import com.epam.training.gym.service.TrainingTypeService;
+import com.epam.training.gym.service.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,8 +14,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 public class GymFacadeTest {
@@ -26,6 +22,7 @@ public class GymFacadeTest {
     private TrainerService trainers;
     private TrainingService trainings;
     private TrainingTypeService types;
+    private AuthenticationService authentication;
     private GymFacade gym;
     private final UUID id = UUID.randomUUID();
     private final UUID otherId = UUID.randomUUID();
@@ -37,18 +34,21 @@ public class GymFacadeTest {
         trainers = mock(TrainerService.class);
         trainings = mock(TrainingService.class);
         types = mock(TrainingTypeService.class);
-        gym = new GymFacade(trainees, trainers, trainings, types);
+        authentication = mock(AuthenticationService.class);
+        gym = new GymFacade(trainees, trainers, trainings, types, authentication);
     }
 
     @Test
     void shouldDelegateTraineeOperations() {
         Trainee trainee = mock(Trainee.class);
         LocalDate dateOfBirth = LocalDate.of(2000, 1, 1);
+
         when(trainees.create("Felipe", "Gomez", dateOfBirth, "Armenia")).thenReturn(trainee);
         when(trainees.findById(id)).thenReturn(trainee);
         when(trainees.findByUsername("Felipe.Gomez")).thenReturn(trainee);
         when(trainees.findAll()).thenReturn(List.of(trainee));
         when(trainees.update(id, "Felipe", "Lopez", dateOfBirth, "Calarca", false)).thenReturn(trainee);
+
         assertSame(trainee, gym.createTrainee("Felipe", "Gomez", dateOfBirth, "Armenia"));
         assertSame(trainee, gym.findTraineeById(id));
         assertSame(trainee, gym.findTraineeByUsername("Felipe.Gomez"));
@@ -61,11 +61,13 @@ public class GymFacadeTest {
     @Test
     void shouldDelegateTrainerOperations() {
         Trainer trainer = mock(Trainer.class);
+
         when(trainers.create("Ana", "Gomez", typeId)).thenReturn(trainer);
         when(trainers.findById(id)).thenReturn(trainer);
         when(trainers.findByUsername("Ana.Gomez")).thenReturn(trainer);
         when(trainers.findAll()).thenReturn(List.of(trainer));
         when(trainers.update(id, "Ana", "Lopez", false, typeId)).thenReturn(trainer);
+
         assertSame(trainer, gym.createTrainer("Ana", "Gomez", typeId));
         assertSame(trainer, gym.findTrainerById(id));
         assertSame(trainer, gym.findTrainerByUsername("Ana.Gomez"));
@@ -77,9 +79,11 @@ public class GymFacadeTest {
     void shouldDelegateTrainingOperations() {
         Training training = mock(Training.class);
         LocalDateTime date = LocalDateTime.of(2026, 12, 10, 9, 30);
+
         when(trainings.create(id, otherId, "Fitness session", typeId, date, 60)).thenReturn(training);
         when(trainings.findById(id)).thenReturn(training);
         when(trainings.findAll()).thenReturn(List.of(training));
+
         assertSame(training, gym.createTraining(id, otherId, "Fitness session", typeId, date, 60));
         assertSame(training, gym.findTrainingById(id));
         assertEquals(List.of(training), gym.findAllTrainings());
@@ -88,11 +92,79 @@ public class GymFacadeTest {
     @Test
     void shouldDelegateTrainingTypeOperations() {
         TrainingType type = mock(TrainingType.class);
+
         when(types.findById(typeId)).thenReturn(type);
         when(types.findByName("Fitness")).thenReturn(type);
         when(types.findAll()).thenReturn(List.of(type));
+
         assertSame(type, gym.findTrainingTypeById(typeId));
         assertSame(type, gym.findTrainingTypeByName("Fitness"));
         assertEquals(List.of(type), gym.findAllTrainingTypes());
+    }
+
+    @Test
+    void shouldDelegateAuthenticationOperations() {
+        when(authentication.login("Felipe.Gomez", "Abc1234567")).thenReturn(true);
+        when(authentication.isAuthenticated()).thenReturn(true);
+        when(authentication.getLoggedInUsername()).thenReturn("Felipe.Gomez");
+
+        assertTrue(gym.login("Felipe.Gomez", "Abc1234567"));
+        assertTrue(gym.isAuthenticated());
+        assertEquals("Felipe.Gomez", gym.getLoggedInUsername());
+
+        gym.logout();
+        verify(authentication).logout();
+    }
+
+    @Test
+    void shouldAllowPublicOperationsWithoutAuthentication() {
+        gym.createTrainee("Felipe", "Gomez", null, null);
+        gym.createTrainer("Ana", "Gomez", typeId);
+
+        verify(trainees).create("Felipe", "Gomez", null, null);
+        verify(trainers).create("Ana", "Gomez", typeId);
+
+        verify(authentication, never()).requireAuthentication();
+    }
+
+    @Test
+    void shouldRequireAuthenticationForTraineeOperations() {
+        doThrow(new SecurityException("Authentication required")).when(authentication).requireAuthentication();
+
+        assertAll(
+                () -> assertThrows(SecurityException.class, () -> gym.findTraineeById(id)),
+                () -> assertThrows(SecurityException.class, () -> gym.findTraineeByUsername("Felipe.Gomez")),
+                () -> assertThrows(SecurityException.class, () -> gym.findAllTrainees()),
+                () -> assertThrows(SecurityException.class, () -> gym.updateTrainee(id, "Felipe", "Gomez", null, null, true)),
+                () -> assertThrows(SecurityException.class, () -> gym.deleteTrainee(id))
+        );
+        verifyNoInteractions(trainees);
+    }
+
+    @Test
+    void shouldRequireAuthenticationForTrainerOperations() {
+        doThrow(new SecurityException("Authentication required")).when(authentication).requireAuthentication();
+
+        assertAll(
+                () -> assertThrows(SecurityException.class, () -> gym.findTrainerById(id)),
+                () -> assertThrows(SecurityException.class, () -> gym.findTrainerByUsername("Ana.Gomez")),
+                () -> assertThrows(SecurityException.class, () -> gym.findAllTrainers()),
+                () -> assertThrows(SecurityException.class, () -> gym.updateTrainer(id, "Ana", "Gomez", true, typeId))
+        );
+        verifyNoInteractions(trainers);
+    }
+
+    @Test
+    void shouldRequireAuthenticationForTrainingOperations() {
+        doThrow(new SecurityException("Authentication required"))
+                .when(authentication).requireAuthentication();
+
+        assertAll(
+                () -> assertThrows(SecurityException.class, () -> gym.findTrainingById(id)),
+                () -> assertThrows(SecurityException.class, () -> gym.findAllTrainings()),
+                () -> assertThrows(SecurityException.class, () -> gym.createTraining(id, otherId, "Fitness session", typeId, LocalDateTime.now(), 60))
+        );
+
+        verifyNoInteractions(trainings);
     }
 }

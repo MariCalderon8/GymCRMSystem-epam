@@ -4,10 +4,7 @@ import com.epam.training.gym.model.Trainee;
 import com.epam.training.gym.model.Trainer;
 import com.epam.training.gym.model.Training;
 import com.epam.training.gym.model.TrainingType;
-import com.epam.training.gym.service.TraineeService;
-import com.epam.training.gym.service.TrainerService;
-import com.epam.training.gym.service.TrainingService;
-import com.epam.training.gym.service.TrainingTypeService;
+import com.epam.training.gym.service.*;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -22,16 +19,32 @@ public class GymFacade {
     private final TrainerService trainerService;
     private final TrainingService trainingService;
     private final TrainingTypeService trainingTypeService;
+    private final AuthenticationService authenticationService;
 
-    public GymFacade(TraineeService traineeService,
-                     TrainerService trainerService,
-                     TrainingService trainingService,
-                     TrainingTypeService trainingTypeService) {
-
+    public GymFacade(TraineeService traineeService, TrainerService trainerService, TrainingService trainingService, TrainingTypeService trainingTypeService, AuthenticationService authenticationService) {
         this.traineeService = traineeService;
         this.trainerService = trainerService;
         this.trainingService = trainingService;
         this.trainingTypeService = trainingTypeService;
+        this.authenticationService = authenticationService;
+    }
+
+    // AUTHENTICATION
+
+    public boolean login(String username, String password) {
+        return authenticationService.login(username, password);
+    }
+
+    public void logout() {
+        authenticationService.logout();
+    }
+
+    public boolean isAuthenticated() {
+        return authenticationService.isAuthenticated();
+    }
+
+    public String getLoggedInUsername() {
+        return authenticationService.getLoggedInUsername();
     }
 
     // TRAINEE OPERATIONS
@@ -41,23 +54,34 @@ public class GymFacade {
     }
 
     public Trainee findTraineeById(UUID traineeId) {
+        authenticationService.requireAuthentication();
         return traineeService.findById(traineeId);
     }
 
     public Trainee findTraineeByUsername(String username) {
+        authenticationService.requireAuthentication();
         return traineeService.findByUsername(username);
     }
 
     public List<Trainee> findAllTrainees() {
+        authenticationService.requireAuthentication();
         return traineeService.findAll();
     }
 
     public Trainee updateTrainee(UUID traineeId, String firstName, String lastName, LocalDate dateOfBirth, String address, boolean active) {
+        authenticationService.requireAuthentication();
         return traineeService.update(traineeId, firstName, lastName, dateOfBirth, address, active);
     }
 
     public void deleteTrainee(UUID traineeId) {
+        authenticationService.requireAuthentication();
+        Trainee trainee = traineeService.findById(traineeId);
+        boolean deletingLoggedUser = trainee.getUser().getUsername().equals(authenticationService.getLoggedInUsername());
         traineeService.delete(traineeId);
+
+        if (deletingLoggedUser) {
+            authenticationService.logout();
+        }
     }
 
     // TRAINER OPERATIONS
@@ -67,18 +91,22 @@ public class GymFacade {
     }
 
     public Trainer findTrainerById(UUID trainerId) {
+        authenticationService.requireAuthentication();
         return trainerService.findById(trainerId);
     }
 
     public Trainer findTrainerByUsername(String username) {
+        authenticationService.requireAuthentication();
         return trainerService.findByUsername(username);
     }
 
     public List<Trainer> findAllTrainers() {
+        authenticationService.requireAuthentication();
         return trainerService.findAll();
     }
 
     public Trainer updateTrainer(UUID trainerId, String firstName, String lastName, boolean active, UUID specializationId) {
+        authenticationService.requireAuthentication();
         return trainerService.update(trainerId, firstName, lastName, active, specializationId);
     }
 
@@ -86,28 +114,34 @@ public class GymFacade {
     // TRAINING OPERATIONS
 
     public Training createTraining(UUID traineeId, UUID trainerId, String trainingName, UUID trainingTypeId, LocalDateTime trainingDate, int trainingDuration) {
+        authenticationService.requireAuthentication();
         return trainingService.create(traineeId, trainerId, trainingName, trainingTypeId, trainingDate, trainingDuration);
     }
 
     public Training findTrainingById(UUID trainingId) {
+        authenticationService.requireAuthentication();
         return trainingService.findById(trainingId);
     }
 
     public List<Training> findAllTrainings() {
+        authenticationService.requireAuthentication();
         return trainingService.findAll();
     }
 
     // TRAINING TYPE OPERATIONS
 
     public TrainingType findTrainingTypeById(UUID id) {
+        authenticationService.requireAuthentication();
         return trainingTypeService.findById(id);
     }
 
     public TrainingType findTrainingTypeByName(String name) {
+        authenticationService.requireAuthentication();
         return trainingTypeService.findByName(name);
     }
 
     public List<TrainingType> findAllTrainingTypes() {
+        authenticationService.requireAuthentication();
         return trainingTypeService.findAll();
     }
 }

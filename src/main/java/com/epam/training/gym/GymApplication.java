@@ -15,204 +15,320 @@ import java.util.UUID;
 
 public class GymApplication {
 
+    private final GymFacade gym;
+    private final Scanner scanner;
+
+    private GymApplication(GymFacade gym, Scanner scanner) {
+        this.gym = gym;
+        this.scanner = scanner;
+    }
+
     public static void main(String[] args) {
+        try (AnnotationConfigApplicationContext context =
+                     new AnnotationConfigApplicationContext(AppConfig.class);
+             Scanner scanner = new Scanner(System.in)) {
 
-        try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class); Scanner scanner = new Scanner(System.in)) {
+            new GymApplication(
+                    context.getBean(GymFacade.class), scanner
+            ).run();
+        }
+    }
 
-            GymFacade gym = context.getBean(GymFacade.class);
-            boolean running = true;
+    private void run() {
+        boolean running = true;
 
-            while (running) {
+        while (running) {
+            String option = ask("""
 
-                System.out.println("""
-                        
-                        ===== GYM CRM SYSTEM =====
-                        
-                        1. List trainees
-                        2. Create trainee
-                        3. Find trainee
-                        4. Update trainee
-                        5. Delete trainee
-                        
-                        6. List trainers
-                        7. Create trainer
-                        8. Find trainer
-                        9. Update trainer
-                        
-                        10. List trainings
-                        11. Create training
-                        12. Find training
-                        
-                        0. Exit
-                        """);
+                    ===== GYM CRM SYSTEM =====
 
-                System.out.print("Select option: ");
-                String option = scanner.nextLine();
+                    1. Register trainee
+                    2. Register trainer
+                    3. Login
+                    0. Exit
 
-                try {
-                    switch (option) {
-                        case "1" ->
-                                gym.findAllTrainees().forEach(t -> System.out.println(t.getId() + " | " + t.getUser().getUsername()));
+                    Select option:""");
 
-                        case "2" -> {
-                            System.out.print("First name: ");
-                            String firstName = scanner.nextLine();
-
-                            System.out.print("Last name: ");
-                            String lastName = scanner.nextLine();
-
-                            Trainee trainee = gym.createTrainee(firstName, lastName, LocalDate.of(2000, 1, 1), "Armenia");
-
-                            System.out.println("Created: " + trainee.getUser().getUsername());
-                            System.out.println("ID: " + trainee.getId());
-                        }
-
-                        case "3" -> {
-                            System.out.print("Username: ");
-                            Trainee trainee = gym.findTraineeByUsername(scanner.nextLine());
-
-                            User user = trainee.getUser();
-
-                            System.out.println("ID: " + trainee.getId());
-                            System.out.println("Name: " + user.getFirstName());
-                            System.out.println("Last name: " + user.getLastName());
-                            System.out.println("Birth date: " + trainee.getDateOfBirth());
-                            System.out.println("Address: " + trainee.getAddress());
-                            System.out.println("Active: " + user.isActive());
-                        }
-
-                        case "4" -> {
-                            System.out.print("Username: ");
-                            Trainee trainee = gym.findTraineeByUsername(scanner.nextLine());
-
-                            System.out.print("New first name: ");
-                            String firstName = scanner.nextLine();
-
-                            User user = trainee.getUser();
-
-                            gym.updateTrainee(trainee.getId(), firstName, user.getLastName(), trainee.getDateOfBirth(), trainee.getAddress(), user.isActive());
-
-                            System.out.println("Trainee updated successfully");
-                        }
-
-                        case "5" -> {
-                            System.out.print("Username: ");
-                            Trainee trainee = gym.findTraineeByUsername(scanner.nextLine());
-
-                            gym.deleteTrainee(trainee.getId());
-
-                            System.out.println("Trainee deleted successfully");
-                        }
-
-                        case "6" -> gym.findAllTrainers().forEach(t -> System.out.println(t.getId() + " | " + t.getUser().getUsername() + " | " + t.getSpecialization().getName()));
-
-                        case "7" -> {
-                            System.out.print("First name: ");
-                            String firstName = scanner.nextLine();
-
-                            System.out.print("Last name: ");
-                            String lastName = scanner.nextLine();
-
-                            List<TrainingType> trainingTypes = gym.findAllTrainingTypes();
-
-                            if (trainingTypes.isEmpty()) {
-                                System.out.println("No specializations available");
-                                break;
-                            }
-
-                            System.out.println("\nAvailable specializations:");
-                            for (int i = 0; i < trainingTypes.size(); i++) {
-                                System.out.println((i + 1) + ". " +
-                                        trainingTypes.get(i).getName());
-                            }
-
-                            System.out.print("Select specialization: ");
-                            int selection = Integer.parseInt(scanner.nextLine());
-
-                            if (selection < 1 || selection > trainingTypes.size()) {
-                                System.out.println("Invalid specialization");
-                                break;
-                            }
-
-                            TrainingType specialization = trainingTypes.get(selection - 1);
-                            Trainer trainer = gym.createTrainer(firstName, lastName, specialization.getId());
-
-                            System.out.println("Created: " + trainer.getUser().getUsername());
-                            System.out.println("ID: " + trainer.getId());
-                            System.out.println("Specialization: " + specialization.getName());
-                        }
-
-                        case "8" -> {
-                            System.out.print("Username: ");
-                            Trainer trainer = gym.findTrainerByUsername(scanner.nextLine());
-
-                            User user = trainer.getUser();
-
-                            System.out.println("ID: " + trainer.getId());
-                            System.out.println("Name: " + user.getFirstName());
-                            System.out.println("Last name: " + user.getLastName());
-                            System.out.println("Specialization: " + trainer.getSpecialization().getName());
-                            System.out.println("Active: " + user.isActive());
-                        }
-
-                        case "9" -> {
-                            System.out.print("Username: ");
-                            Trainer trainer = gym.findTrainerByUsername(scanner.nextLine());
-
-                            System.out.print("New first name: ");
-                            String firstName = scanner.nextLine();
-
-                            User user = trainer.getUser();
-
-                            gym.updateTrainer(trainer.getId(), firstName, user.getLastName(), user.isActive(), trainer.getSpecialization().getId());
-
-                            System.out.println("Trainer updated successfully");
-                        }
-
-                        case "10" -> gym.findAllTrainings().forEach(t -> System.out.println(t.getId() + " | " + t.getTrainingName() + " | " + t.getTrainee().getUser().getUsername() + " | " + t.getTrainer().getUser().getUsername() + " | " + t.getTrainingType().getName()));
-
-                        case "11" -> {
-                            System.out.print("Trainee username: ");
-                            Trainee trainee = gym.findTraineeByUsername(scanner.nextLine());
-
-                            System.out.print("Trainer username: ");
-                            Trainer trainer = gym.findTrainerByUsername(scanner.nextLine());
-
-                            System.out.print("Training name: ");
-                            String name = scanner.nextLine();
-
-                            Training training = gym.createTraining(trainee.getId(), trainer.getId(), name, trainer.getSpecialization().getId(), LocalDateTime.now(), 60);
-
-                            System.out.println("Training created successfully");
-                            System.out.println("ID: " + training.getId());
-                        }
-
-                        case "12" -> {
-                            System.out.print("Training ID: ");
-                            UUID id = UUID.fromString(scanner.nextLine());
-
-                            Training training = gym.findTrainingById(id);
-
-                            System.out.println("ID: " + training.getId());
-                            System.out.println("Name: " + training.getTrainingName());
-                            System.out.println("Trainee ID: " + training.getTrainee().getId());
-                            System.out.println("Trainee username: " + training.getTrainee().getUser().getUsername());
-                            System.out.println("Trainer ID: " + training.getTrainer().getId());
-                            System.out.println("Trainer username: " + training.getTrainer().getUser().getUsername());
-                            System.out.println("Training type: " + training.getTrainingType().getName());
-                            System.out.println("Date: " + training.getTrainingDate());
-                            System.out.println("Duration: " + training.getTrainingDuration() + " minutes");
-                        }
-
-                        case "0" -> running = false;
-
-                        default -> System.out.println("Invalid option");
-                    }
-
-                } catch (RuntimeException e) {
-                    System.out.println("Error: " + e.getMessage());
+            try {
+                switch (option) {
+                    case "1" -> registerTrainee();
+                    case "2" -> registerTrainer();
+                    case "3" -> login();
+                    case "0" -> running = false;
+                    default -> System.out.println("Invalid option");
                 }
+            } catch (RuntimeException e) {
+                System.out.println("Error: " + e.getMessage());
             }
         }
+    }
+
+    // REGISTRATION AND AUTHENTICATION
+
+    private void registerTrainee() {
+        Trainee trainee = gym.createTrainee(
+                ask("First name:"),
+                ask("Last name:"),
+                askDate("Date of birth (yyyy-mm-dd, optional):"),
+                ask("Address (optional):")
+        );
+
+        printCredentials(trainee.getUser());
+    }
+
+    private void registerTrainer() {
+        String firstName = ask("First name:");
+        String lastName = ask("Last name:");
+        TrainingType specialization = askTrainingType();
+
+        Trainer trainer = gym.createTrainer(
+                firstName, lastName, specialization.getId()
+        );
+
+        printCredentials(trainer.getUser());
+    }
+
+    private void login() {
+        String username = ask("Username:");
+
+        System.out.print("Password: ");
+        String password = scanner.nextLine();
+
+        if (!gym.login(username, password)) {
+            System.out.println("Invalid credentials");
+            return;
+        }
+
+        System.out.println("Login successful");
+        sessionMenu();
+    }
+
+    // AUTHENTICATED OPERATIONS
+
+    private void sessionMenu() {
+
+        while (gym.isAuthenticated()) {
+
+            System.out.println("\nLogged in as: " +
+                    gym.getLoggedInUsername());
+
+            String option = ask("""
+
+            TRAINEES
+            1. List trainees
+            2. Find trainee
+            3. Update trainee
+            4. Delete trainee
+
+            TRAINERS
+            6. List trainers
+            7. Find trainer
+            8. Update trainer
+            
+            TRAININGS
+            9. List trainings
+            10. Add training
+            11. Find training
+
+            0. Logout
+
+            Select option:""");
+
+            try {
+                switch (option) {
+                    case "1" -> printTrainees(gym.findAllTrainees());
+                    case "2" -> findTrainee();
+                    case "3" -> updateTrainee();
+                    case "4" -> deleteTrainee();
+
+                    case "6" -> printTrainers(gym.findAllTrainers());
+                    case "7" -> findTrainer();
+                    case "8" -> updateTrainer();
+
+                    case "9" -> printTrainings(gym.findAllTrainings());
+                    case "10" -> addTraining();
+                    case "11" -> findTraining();
+
+                    case "0" -> gym.logout();
+
+                    default -> System.out.println("Invalid option");
+                }
+            } catch (RuntimeException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
+    }
+
+    // TRAINEE OPERATIONS
+
+    private void findTrainee() {
+        Trainee trainee = gym.findTraineeByUsername(askUsername());
+
+        printUser(trainee.getUser());
+
+        System.out.println("Birth date: " + trainee.getDateOfBirth());
+        System.out.println("Address: " + trainee.getAddress());
+    }
+
+    private void updateTrainee() {
+        Trainee trainee = gym.findTraineeByUsername(askUsername());
+
+        gym.updateTrainee(
+                trainee.getId(),
+                ask("First name:"),
+                ask("Last name:"),
+                askDate("Date of birth (yyyy-mm-dd, optional):"),
+                ask("Address (optional):"),
+                trainee.getUser().isActive()
+        );
+
+        System.out.println("Trainee updated successfully");
+    }
+
+    private void deleteTrainee() {
+        String username = askUsername();
+        Trainee trainee = gym.findTraineeByUsername(username);
+        boolean deletingLoggedUser = username.equals(gym.getLoggedInUsername());
+
+        gym.deleteTrainee(trainee.getId());
+        System.out.println("Trainee deleted successfully");
+        if (deletingLoggedUser && gym.isAuthenticated()) {
+            gym.logout();
+        }
+    }
+
+    // TRAINER OPERATIONS
+
+    private void findTrainer() {
+        Trainer trainer = gym.findTrainerByUsername(askUsername());
+        printUser(trainer.getUser());
+        System.out.println("Specialization: " + trainer.getSpecialization().getName());
+    }
+
+    private void updateTrainer() {
+        Trainer trainer = gym.findTrainerByUsername(askUsername());
+
+        gym.updateTrainer(
+                trainer.getId(),
+                ask("First name:"),
+                ask("Last name:"),
+                trainer.getUser().isActive(),
+                askTrainingType().getId()
+        );
+
+        System.out.println("Trainer updated successfully");
+    }
+
+    // TRAINING OPERATIONS
+
+    private void addTraining() {
+        Trainee trainee = gym.findTraineeByUsername(
+                ask("Trainee username:")
+        );
+
+        Trainer trainer = gym.findTrainerByUsername(
+                ask("Trainer username:")
+        );
+
+        gym.createTraining(
+                trainee.getId(),
+                trainer.getId(),
+                ask("Training name:"),
+                askTrainingType().getId(),
+                askDateTime("Date (yyyy-mm-ddTHH:mm):"),
+                Integer.parseInt(ask("Duration (minutes):"))
+        );
+
+        System.out.println("Training created successfully");
+    }
+
+    private void findTraining() {
+        UUID id = UUID.fromString(ask("Training ID:"));
+
+        printTraining(gym.findTrainingById(id));
+    }
+
+    // INPUT HELPERS
+
+    private String ask(String prompt) {
+        System.out.print(prompt + " ");
+        return scanner.nextLine().trim();
+    }
+
+    private String askUsername() {
+        return ask("Profile username:");
+    }
+
+    private LocalDate askDate(String prompt) {
+        String value = ask(prompt);
+
+        return value.isEmpty() ? null : LocalDate.parse(value);
+    }
+
+    private LocalDateTime askDateTime(String prompt) {
+        return LocalDateTime.parse(ask(prompt));
+    }
+
+    private TrainingType askTrainingType() {
+        List<TrainingType> types = gym.findAllTrainingTypes();
+
+        if (types.isEmpty()) {
+            throw new IllegalStateException("No training types available");
+        }
+
+        for (int i = 0; i < types.size(); i++) {
+            System.out.println(
+                    (i + 1) + ". " + types.get(i).getName()
+            );
+        }
+
+        int selection = Integer.parseInt(ask("Training type:"));
+
+        if (selection < 1 || selection > types.size()) {
+            throw new IllegalArgumentException("Invalid training type");
+        }
+
+        return types.get(selection - 1);
+    }
+
+    // OUTPUT HELPERS
+
+    private void printCredentials(User user) {
+        System.out.println("Profile created successfully");
+        System.out.println("Username: " + user.getUsername());
+        System.out.println("Password: " + user.getPassword());
+    }
+
+    private void printUser(User user) {
+        System.out.println("Username: " + user.getUsername());
+        System.out.println("First name: " + user.getFirstName());
+        System.out.println("Last name: " + user.getLastName());
+        System.out.println("Active: " + user.isActive());
+    }
+
+    private void printTrainees(List<Trainee> trainees) {
+        trainees.forEach(t -> System.out.println(t.getId() + " | " + t.getUser().getUsername()));
+    }
+
+    private void printTrainers(List<Trainer> trainers) {
+        trainers.forEach(t -> System.out.println(t.getId() + " | " +
+                t.getUser().getUsername() + " | " +
+                t.getSpecialization().getName()
+        ));
+    }
+
+    private void printTrainings(List<Training> trainings) {
+        trainings.forEach(this::printTraining);
+    }
+
+    private void printTraining(Training training) {
+        System.out.println(training.getId() + " | " +
+                training.getTrainingDate() + " | " +
+                training.getTrainingName() + " | " +
+                training.getTrainingType().getName() + " | " +
+                training.getTrainee().getUser().getUsername() + " | " +
+                training.getTrainer().getUser().getUsername() + " | " +
+                training.getTrainingDuration() + " min"
+        );
     }
 }
