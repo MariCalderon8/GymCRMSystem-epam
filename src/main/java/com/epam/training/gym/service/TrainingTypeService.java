@@ -16,10 +16,9 @@ public class TrainingTypeService {
 
     private static final Logger LOGGER = Logger.getLogger(TrainingTypeService.class.getName());
 
-    private TrainingTypeDao trainingTypeDao;
+    private final TrainingTypeDao trainingTypeDao;
 
-    @Autowired
-    public void setTrainingTypeDao(TrainingTypeDao trainingTypeDao) {
+    public TrainingTypeService(TrainingTypeDao trainingTypeDao) {
         this.trainingTypeDao = trainingTypeDao;
     }
 

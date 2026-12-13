@@ -19,23 +19,15 @@ import java.util.logging.Logger;
 @Service
 public class TraineeService{
 
-    private TraineeDao traineeDao;
-    private TrainerDao trainerDao;
-    private UserService userService;
+    private final TraineeDao traineeDao;
+    private final TrainerDao trainerDao;
+    private final UserService userService;
 
     private static final Logger LOGGER = Logger.getLogger(TraineeService.class.getName());
 
-    @Autowired
-    public void setTraineeDao(TraineeDao traineeDao) {
+    public TraineeService(TraineeDao traineeDao, TrainerDao trainerDao, UserService userService) {
         this.traineeDao = traineeDao;
-    }
-
-    @Autowired
-    public void setTrainerDao(TrainerDao trainerDao){
         this.trainerDao = trainerDao;
-    }
-    @Autowired
-    public void setUserService(UserService userService) {
         this.userService = userService;
     }
 

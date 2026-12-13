@@ -21,8 +21,7 @@ public class AutheticationServiceTest {
     @BeforeEach
     void setUp() {
         userDao = mock(UserDao.class);
-        service = new AuthenticationService();
-        service.setUserDao(userDao);
+        service = new AuthenticationService(userDao);
 
         user = new User("Felipe", "Gomez", "Felipe.Gomez", "Abc1234567");
     }

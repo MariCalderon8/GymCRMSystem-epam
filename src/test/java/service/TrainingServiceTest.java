@@ -44,11 +44,7 @@ class TrainingServiceTest {
         traineeService = mock(TraineeService.class);
         trainerService = mock(TrainerService.class);
         trainingTypeService = mock(TrainingTypeService.class);
-        service = new TrainingService();
-        service.setTrainingDao(trainingDao);
-        service.setTraineeService(traineeService);
-        service.setTrainerService(trainerService);
-        service.setTrainingTypeService(trainingTypeService);
+        service = new TrainingService(trainingDao, traineeService, trainerService, trainingTypeService);
         traineeId = UUID.randomUUID();
         trainerId = UUID.randomUUID();
         typeId = UUID.randomUUID();

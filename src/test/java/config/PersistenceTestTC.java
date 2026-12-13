@@ -3,7 +3,6 @@ package config;
 import com.epam.training.gym.config.PersistenceConfig;
 import com.epam.training.gym.dao.impl.*;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.*;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.core.env.MapPropertySource;
@@ -11,7 +10,6 @@ import org.springframework.core.io.ByteArrayResource;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.orm.jpa.JpaTransactionManager;
-import org.springframework.orm.jpa.SharedEntityManagerCreator;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -81,8 +79,7 @@ public abstract class PersistenceTestTC {
         transactionManager = context.getBean(JpaTransactionManager.class);
 
         // Use the EntityManager associated with the current transaction.
-        entityManager = SharedEntityManagerCreator.createSharedEntityManager(
-                context.getBean(EntityManagerFactory.class));
+        entityManager = context.getBean(EntityManager.class);
     }
 
     /**

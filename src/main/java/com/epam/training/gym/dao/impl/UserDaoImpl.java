@@ -11,10 +11,9 @@ import java.util.Optional;
 @Repository
 public class UserDaoImpl implements UserDao {
 
-    private EntityManager entityManager;
+    private final EntityManager entityManager;
 
-    @PersistenceContext
-    public void setEntityManager(EntityManager entityManager) {
+    public UserDaoImpl(EntityManager entityManager) {
         this.entityManager = entityManager;
     }
 

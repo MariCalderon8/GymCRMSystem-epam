@@ -15,10 +15,9 @@ import java.util.logging.Logger;
 @Repository
 public class TraineeDaoImpl implements TraineeDao {
 
-    private EntityManager entityManager;
+    private final EntityManager entityManager;
 
-    @PersistenceContext
-    public void setEntityManager(EntityManager entityManager){
+    public TraineeDaoImpl(EntityManager entityManager) {
         this.entityManager = entityManager;
     }
 

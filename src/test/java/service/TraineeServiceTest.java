@@ -35,10 +35,7 @@ public class TraineeServiceTest {
         traineeDao = mock(TraineeDao.class);
         trainerDao = mock(TrainerDao.class);
         userService = mock(UserService.class);
-        service = new TraineeService();
-        service.setTraineeDao(traineeDao);
-        service.setTrainerDao(trainerDao);
-        service.setUserService(userService);
+        service = new TraineeService(traineeDao, trainerDao, userService);
         id = UUID.randomUUID();
         trainee = new Trainee(new User("Felipe", "Gomez", "Felipe.Gomez", "Abc1234567"), LocalDate.of(2000, 1, 1), "Armenia");
     }

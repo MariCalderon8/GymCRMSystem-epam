@@ -9,16 +9,13 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.*;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 @Repository
 public class TrainingDaoImpl implements TrainingDao {
 
-    private EntityManager entityManager;
+    private final EntityManager entityManager;
 
-    @PersistenceContext
-    public void setEntityManager(EntityManager entityManager){
+    public TrainingDaoImpl(EntityManager entityManager) {
         this.entityManager = entityManager;
     }
 

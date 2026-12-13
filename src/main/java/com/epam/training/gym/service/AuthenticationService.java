@@ -11,13 +11,12 @@ import java.util.logging.Logger;
 @Service
 public class AuthenticationService {
 
-    private UserDao userDao;
+    private final UserDao userDao;
     private String loggedInUsername;
 
     private static final Logger LOGGER = Logger.getLogger(AuthenticationService.class.getName());
 
-    @Autowired
-    public void setUserDao(UserDao userDao) {
+    public AuthenticationService(UserDao userDao) {
         this.userDao = userDao;
     }
 

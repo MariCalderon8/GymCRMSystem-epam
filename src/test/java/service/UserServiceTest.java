@@ -25,9 +25,7 @@ public class UserServiceTest {
     @BeforeEach
     void setUp() {
         userDao = mock(UserDao.class);
-
-        userService = new UserService();
-        userService.setUserDao(userDao);
+        userService = new UserService(userDao);
     }
 
 

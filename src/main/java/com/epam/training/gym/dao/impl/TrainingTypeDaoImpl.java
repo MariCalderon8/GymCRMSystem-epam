@@ -13,10 +13,9 @@ import java.util.UUID;
 @Repository
 public class TrainingTypeDaoImpl implements TrainingTypeDao {
 
-    private EntityManager entityManager;
+    private final EntityManager entityManager;
 
-    @PersistenceContext
-    public void setEntityManager(EntityManager entityManager) {
+    public TrainingTypeDaoImpl(EntityManager entityManager) {
         this.entityManager = entityManager;
     }
 

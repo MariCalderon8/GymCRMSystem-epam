@@ -22,30 +22,17 @@ import java.util.logging.Logger;
 @Service
 public class TrainingService {
 
-    private TrainingDao trainingDao;
-    private TraineeService traineeService;
-    private TrainerService trainerService;
-    private TrainingTypeService trainingTypeService;
+    private final TrainingDao trainingDao;
+    private final TraineeService traineeService;
+    private final TrainerService trainerService;
+    private final TrainingTypeService trainingTypeService;
 
     private static final Logger LOGGER = Logger.getLogger(TrainingService.class.getName());
 
-    @Autowired
-    public void setTrainingDao(TrainingDao trainingDao) {
+    public TrainingService(TrainingDao trainingDao, TraineeService traineeService, TrainerService trainerService, TrainingTypeService trainingTypeService) {
         this.trainingDao = trainingDao;
-    }
-
-    @Autowired
-    public void setTraineeService(TraineeService traineeService) {
         this.traineeService = traineeService;
-    }
-
-    @Autowired
-    public void setTrainerService(TrainerService trainerService) {
         this.trainerService = trainerService;
-    }
-
-    @Autowired
-    public void setTrainingTypeService(TrainingTypeService trainingTypeService) {
         this.trainingTypeService = trainingTypeService;
     }
 

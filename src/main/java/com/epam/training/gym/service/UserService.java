@@ -16,13 +16,13 @@ import java.util.logging.Logger;
 public class UserService {
 
     private UserDao userDao;
+
     private static final int PASSWORD_LENGTH = 10;
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private final SecureRandom random = new SecureRandom();
     private static final Logger LOGGER = Logger.getLogger(UserService.class.getName());
 
-    @Autowired
-    public void setUserDao(UserDao userDao){
+    public UserService(UserDao userDao) {
         this.userDao = userDao;
     }
 
