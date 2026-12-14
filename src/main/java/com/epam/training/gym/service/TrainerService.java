@@ -75,7 +75,6 @@ public class TrainerService{
 
         TrainingType specialization = trainingTypeService.findById(specializationId);
 
-        trainer.setSpecialization(specialization);
         userService.validateNames(firstName, lastName);
 
         User user = trainer.getUser();
