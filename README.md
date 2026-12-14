@@ -14,9 +14,12 @@ The project implements a layered architecture using Spring Dependency Injection 
 - Jakarta Persistence (JPA)
 - PostgreSQL
 - Maven
+- SLF4J
+- Logback
 - JUnit 5
 - Mockito
 - Testcontainers
+- JaCoCo
 
 ## Project Structure
 
@@ -81,8 +84,6 @@ hibernate.show_sql=false
 hibernate.format_sql=false
 ```
 
-Replace the database credentials with your local configuration.
-
 All changes are persisted in PostgreSQL and remain available after the application is stopped.
 
 ### Run the Application
@@ -94,6 +95,19 @@ All changes are persisted in PostgreSQL and remain available after the applicati
 5. Run the `main()` method.
 
 Make sure the working directory is set to the project root so the application can access the external configuration file.
+
+## Logging
+
+The application uses SLF4J. Logging is configured in `src/main/resources/logback.xml`.
+
+The following logging levels are used:
+
+- **DEBUG:** Persistence operations and internal implementation details.
+- **INFO:** Business operations and infrastructure initialization.
+- **WARN:** Validation failures and rejected operations.
+- **ERROR:** Technical failures.
+
+Logging levels and output formats can be adjusted through the configuration file without modifying the application code.
 
 ## Running Tests
 
@@ -119,7 +133,6 @@ mvn clean test "-DexcludedGroups=persistence"
 
 Persistence tests use Testcontainers to automatically start a temporary PostgreSQL 17 container and initialize the database schema.
 
-A single container and Spring persistence context are shared across the persistence test classes within the same JVM. Each test runs within an independent transaction that is rolled back after execution to ensure test isolation.
 
 To execute only persistence tests:
 
@@ -135,7 +148,33 @@ No manual database configuration or initial data is required for these tests.
 
 ### Code Coverage
 
-To measure code coverage in IntelliJ IDEA, right-click the test directory and select **Run with Coverage**.
+The project uses JaCoCo to measure code coverage and automatically generate HTML reports through Maven.
+
+To execute all tests and generate the coverage report, make sure Docker is running and execute:
+
+```bash
+mvn clean verify
+```
+
+To generate coverage using only unit tests:
+
+```bash
+mvn clean verify "-DexcludedGroups=persistence"
+```
+
+To generate coverage using only persistence tests:
+
+```bash
+mvn clean verify "-Dgroups=persistence"
+```
+
+The coverage report is available at:
+
+```text
+target/site/jacoco/index.html
+```
+
+Coverage can also be measured directly in IntelliJ IDEA by right-clicking the test directory and selecting **Run with Coverage**.
 
 ## Architecture
 
@@ -146,5 +185,3 @@ The application is organized into the following layers:
 - **Service:** Business logic, validation, authentication, credential generation, and transaction management.
 - **Facade:** Unified entry point for application operations.
 - **Config:** Spring configuration, database connection, and persistence configuration.
-
-Spring manages component dependencies through constructor-based and setter-based injection.
