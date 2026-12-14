@@ -69,6 +69,14 @@ public class TrainingService {
         return created;
     }
 
+    @Transactional
+    public Training create(String traineeUsername, String trainerUsername, String name, LocalDateTime date, int duration) {
+        validateTrainingDetails(name, date, duration);
+        Trainee trainee = traineeService.findByUsername(traineeUsername);
+        Trainer trainer = trainerService.findByUsername(trainerUsername);
+        return persistTraining(trainee, trainer, name, trainer.getSpecialization(), date, duration);
+    }
+
     @Transactional(readOnly = true)
     public Training findById(UUID id) {
         return trainingDao.findById(id).orElseThrow(() -> {
@@ -105,6 +113,31 @@ public class TrainingService {
             LOGGER.warn("Invalid date range");
             throw new IllegalArgumentException("Invalid date range");
         }
+    }
+
+    private void validateTrainingDetails(String name, LocalDateTime date, int duration) {
+
+        if (name == null || name.isBlank()) {
+            LOGGER.warn("Training name is required");
+            throw new IllegalArgumentException("Training name is required");
+        }
+
+        if (date == null) {
+            LOGGER.warn("Training date is required");
+            throw new IllegalArgumentException("Training date is required");
+        }
+
+        if (duration <= 0) {
+            LOGGER.warn("Training duration must be positive");
+            throw new IllegalArgumentException("Training duration must be positive");
+        }
+    }
+
+    private Training persistTraining(Trainee trainee, Trainer trainer, String name, TrainingType trainingType, LocalDateTime date, int duration) {
+        Training training = new Training(trainee, trainer, name, trainingType, date, duration);
+        Training created = trainingDao.create(training);
+        LOGGER.info("Training registered for persistence. ID: {}", created.getId());
+        return created;
     }
 
 }

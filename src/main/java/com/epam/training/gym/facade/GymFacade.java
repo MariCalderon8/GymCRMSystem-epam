@@ -165,6 +165,11 @@ public class GymFacade {
         return trainingService.create(traineeId, trainerId, trainingName, trainingTypeId, trainingDate, trainingDuration);
     }
 
+    public Training createTraining(String traineeUsername, String trainerUsername, String trainingName, LocalDateTime trainingDate, int trainingDuration) {
+        authenticationService.requireAuthentication();
+        return trainingService.create(traineeUsername, trainerUsername, trainingName, trainingDate, trainingDuration);
+    }
+
     public Training findTrainingById(UUID trainingId) {
         authenticationService.requireAuthentication();
         return trainingService.findById(trainingId);
