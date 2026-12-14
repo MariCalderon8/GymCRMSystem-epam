@@ -18,6 +18,12 @@ import java.util.List;
 @Component
 public class TrainerMapper {
 
+    private final TrainingTypeMapper trainingTypeMapper;
+
+    public TrainerMapper(TrainingTypeMapper trainingTypeMapper) {
+        this.trainingTypeMapper = trainingTypeMapper;
+    }
+
     public TrainerSummaryResponse toSummary(Trainer trainer) {
 
         User user = trainer.getUser();
@@ -26,7 +32,7 @@ public class TrainerMapper {
                 user.getUsername(),
                 user.getFirstName(),
                 user.getLastName(),
-                toSpecializationResponse(trainer.getSpecialization())
+                trainingTypeMapper.toResponse(trainer.getSpecialization())
         );
     }
 
@@ -41,8 +47,7 @@ public class TrainerMapper {
                 includeUsername ? user.getUsername() : null,
                 user.getFirstName(),
                 user.getLastName(),
-                toSpecializationResponse(trainer.getSpecialization()),
-                user.isActive(),
+                trainingTypeMapper.toResponse(trainer.getSpecialization()),                user.isActive(),
                 trainees.stream()
                         .map(this::toTraineeSummary)
                         .toList()
@@ -65,10 +70,4 @@ public class TrainerMapper {
         return new TraineeSummaryResponse(user.getUsername(), user.getFirstName(), user.getLastName());
     }
 
-    private TrainingTypeResponse toSpecializationResponse(TrainingType specialization) {
-        return new TrainingTypeResponse(
-                specialization.getId(),
-                specialization.getName()
-        );
-    }
 }
