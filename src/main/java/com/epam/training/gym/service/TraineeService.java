@@ -60,6 +60,15 @@ public class TraineeService{
     }
 
     @Transactional(readOnly = true)
+    public Trainee findProfileByUsername(String username) {
+        return traineeDao.findProfileByUsername(username)
+                .orElseThrow(() -> {
+                    LOGGER.warn("Trainee profile not found");
+                    return new NoSuchElementException("Trainee not found");
+                });
+    }
+
+    @Transactional(readOnly = true)
     public List<Trainee> findAll() {
         return traineeDao.findAll();
     }

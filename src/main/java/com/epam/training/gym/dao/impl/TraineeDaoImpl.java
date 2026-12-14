@@ -26,6 +26,23 @@ public class TraineeDaoImpl extends BaseDao<Trainee> implements TraineeDao {
     }
 
     @Override
+    public Optional<Trainee> findProfileByUsername(String username) {
+        return entityManager.createQuery("""
+                    SELECT DISTINCT t FROM Trainee t
+                    JOIN FETCH t.user
+                    LEFT JOIN FETCH t.assignments assignment
+                    LEFT JOIN FETCH assignment.trainer trainer
+                    LEFT JOIN FETCH trainer.user
+                    LEFT JOIN FETCH trainer.specialization
+                    WHERE t.user.username = :username
+                    """, Trainee.class)
+                .setParameter("username", username)
+                .getResultList()
+                .stream()
+                .findFirst();
+    }
+
+    @Override
     public boolean deleteByUsername(String username) {
         LOGGER.debug("Deleting trainee by username");
         Optional<Trainee> trainee = findByUsername(username);

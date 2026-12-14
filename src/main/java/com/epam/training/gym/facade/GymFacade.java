@@ -6,6 +6,7 @@ import com.epam.training.gym.model.Training;
 import com.epam.training.gym.model.TrainingType;
 import com.epam.training.gym.service.*;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -56,19 +57,6 @@ public class GymFacade {
         userService.changePassword(username, oldPassword, newPassword);
     }
 
-    public void activateUser(String username) {
-        authenticationService.requireAuthentication();
-        userService.changeActiveStatus(username, true);
-    }
-
-    public void deactivateUser(String username) {
-        authenticationService.requireAuthentication();
-        if (getLoggedInUsername().equals(username)) {
-            throw new IllegalStateException("Cannot deactivate your own account");
-        }
-        userService.changeActiveStatus(username, false);
-    }
-
     // TRAINEE OPERATIONS
 
     public Trainee createTrainee(String firstName, String lastName, LocalDate dateOfBirth, String address) {
@@ -85,6 +73,11 @@ public class GymFacade {
         return traineeService.findByUsername(username);
     }
 
+    public Trainee findTraineeProfile(String username) {
+        authenticationService.requireAuthentication();
+        return traineeService.findProfileByUsername(username);
+    }
+
     public List<Trainee> findAllTrainees() {
         authenticationService.requireAuthentication();
         return traineeService.findAll();
@@ -93,6 +86,13 @@ public class GymFacade {
     public Trainee updateTrainee(UUID traineeId, String firstName, String lastName, LocalDate dateOfBirth, String address, boolean active) {
         authenticationService.requireAuthentication();
         return traineeService.update(traineeId, firstName, lastName, dateOfBirth, address, active);
+    }
+
+    @Transactional
+    public Trainee updateTrainee(String username, String firstName, String lastName, LocalDate dateOfBirth, String address, boolean active) {
+        authenticationService.requireAuthentication();
+        Trainee trainee = traineeService.findProfileByUsername(username);
+        return traineeService.update(trainee.getId(), firstName, lastName, dateOfBirth, address, active);
     }
 
     public void deleteTrainee(String username) {
@@ -104,6 +104,13 @@ public class GymFacade {
         if (deletingLoggedUser) {
             authenticationService.logout();
         }
+    }
+
+    @Transactional
+    public void changeTraineeStatus(String username, boolean active) {
+        authenticationService.requireAuthentication();
+        traineeService.findByUsername(username);
+        userService.changeActiveStatus(username, active);
     }
 
     // TRAINER OPERATIONS
