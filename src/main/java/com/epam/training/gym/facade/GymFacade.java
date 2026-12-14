@@ -139,6 +139,24 @@ public class GymFacade {
         return trainerService.update(trainerId, firstName, lastName, active, specializationId);
     }
 
+    public List<Trainee> findAssignedTrainees(UUID trainerId) {
+        authenticationService.requireAuthentication();
+        return traineeService.findAssignedTrainees(trainerId);
+    }
+
+    @Transactional
+    public Trainer updateTrainer(String username, String firstName, String lastName, boolean active) {
+        authenticationService.requireAuthentication();
+        Trainer trainer = trainerService.findByUsername(username);
+        return trainerService.update(trainer.getId(), firstName, lastName, active, trainer.getSpecialization().getId());
+    }
+
+    @Transactional
+    public void changeTrainerStatus(String username, boolean active) {
+        authenticationService.requireAuthentication();
+        trainerService.findByUsername(username);
+        userService.changeActiveStatus(username, active);
+    }
 
     // TRAINING OPERATIONS
 

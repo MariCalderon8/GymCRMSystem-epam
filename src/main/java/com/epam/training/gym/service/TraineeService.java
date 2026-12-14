@@ -111,6 +111,11 @@ public class TraineeService{
         return trainerDao.findUnassignedByTraineeId(trainee.getId());
     }
 
+    @Transactional(readOnly = true)
+    public List<Trainee> findAssignedTrainees(UUID trainerId) {
+        return traineeDao.findAssignedByTrainerId(trainerId);
+    }
+
     @Transactional
     public List<Trainer> updateTrainers(String username, List<String> trainerUsernames) {
         if (trainerUsernames == null || trainerUsernames.stream().anyMatch(name -> name == null || name.isBlank())) {

@@ -19,4 +19,7 @@ public interface TraineeDao {
     boolean deleteByUsername(String username);
 
     Optional<Trainee> findProfileByUsername(String username);
+
+    List<Trainee> findAssignedByTrainerId(UUID trainerId);
+
 }

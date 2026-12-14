@@ -54,4 +54,22 @@ public class TraineeDaoImpl extends BaseDao<Trainee> implements TraineeDao {
         entityManager.remove(trainee.get());
         return true;
     }
+
+    @Override
+    public List<Trainee> findAssignedByTrainerId(UUID trainerId) {
+
+        LOGGER.debug("Finding assigned trainees for trainer ID: {}", trainerId);
+
+        return entityManager.createQuery("""
+            SELECT t FROM Trainee t
+            JOIN FETCH t.user
+            WHERE EXISTS (
+                SELECT assignment FROM TraineeTrainer assignment
+                WHERE assignment.trainer.id = :trainerId
+                AND assignment.trainee = t
+            )
+            """, Trainee.class)
+                .setParameter("trainerId", trainerId)
+                .getResultList();
+    }
 }
