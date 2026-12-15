@@ -5,6 +5,7 @@ import com.epam.training.gym.facade.GymFacade;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
@@ -25,6 +26,7 @@ public class TrainingController {
 
     @PostMapping
     @Operation(summary = "Add a training")
+    @SecurityRequirement(name = "basicAuth")
     @ApiResponse(responseCode = "200", description = "Training created")
     @ApiResponse(responseCode = "400", description = "Invalid request")
     @ApiResponse(responseCode = "401", description = "Unauthorized")

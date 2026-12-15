@@ -12,6 +12,7 @@ import com.epam.training.gym.model.Trainee;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
@@ -55,6 +56,7 @@ public class TraineeController {
 
     @GetMapping("/{username}")
     @Operation(summary = "Get trainee profile")
+    @SecurityRequirement(name = "basicAuth")
     @ApiResponse(responseCode = "200", description = "Profile retrieved")
     @ApiResponse(responseCode = "401", description = "Unauthorized")
     @ApiResponse(responseCode = "404", description = "Trainee not found")
@@ -70,6 +72,7 @@ public class TraineeController {
 
     @PutMapping("/{username}")
     @Operation(summary = "Update trainee profile")
+    @SecurityRequirement(name = "basicAuth")
     @ApiResponse(responseCode = "200", description = "Profile updated")
     @ApiResponse(responseCode = "400", description = "Invalid request")
     @ApiResponse(responseCode = "401", description = "Unauthorized")
@@ -86,6 +89,7 @@ public class TraineeController {
 
     @DeleteMapping("/{username}")
     @Operation(summary = "Delete trainee profile")
+    @SecurityRequirement(name = "basicAuth")
     @ApiResponse(responseCode = "200", description = "Trainee deleted")
     @ApiResponse(responseCode = "401", description = "Unauthorized")
     @ApiResponse(responseCode = "404", description = "Trainee not found")
@@ -100,6 +104,7 @@ public class TraineeController {
 
     @GetMapping("/{username}/available-trainers")
     @Operation(summary = "Get active trainers not assigned to a trainee")
+    @SecurityRequirement(name = "basicAuth")
     @ApiResponse(responseCode = "200", description = "Trainers retrieved")
     @ApiResponse(responseCode = "401", description = "Unauthorized")
     @ApiResponse(responseCode = "404", description = "Trainee not found")
@@ -115,6 +120,7 @@ public class TraineeController {
 
     @PutMapping("/{username}/trainers")
     @Operation(summary = "Update trainee trainer assignments")
+    @SecurityRequirement(name = "basicAuth")
     @ApiResponse(responseCode = "200", description = "Assignments updated")
     @ApiResponse(responseCode = "400", description = "Invalid trainer list")
     @ApiResponse(responseCode = "401", description = "Unauthorized")
@@ -138,6 +144,7 @@ public class TraineeController {
 
     @GetMapping("/{username}/trainings")
     @Operation(summary = "Get trainee trainings by optional criteria")
+    @SecurityRequirement(name = "basicAuth")
     @ApiResponse(responseCode = "200", description = "Trainings retrieved")
     @ApiResponse(responseCode = "400", description = "Invalid criteria")
     @ApiResponse(responseCode = "401", description = "Unauthorized")
@@ -167,6 +174,7 @@ public class TraineeController {
 
     @PatchMapping("/{username}/status")
     @Operation(summary = "Change trainee active status")
+    @SecurityRequirement(name = "basicAuth")
     @ApiResponse(responseCode = "200", description = "Status updated")
     @ApiResponse(responseCode = "400", description = "Invalid request")
     @ApiResponse(responseCode = "401", description = "Unauthorized")
