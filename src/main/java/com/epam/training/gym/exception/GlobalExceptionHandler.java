@@ -42,10 +42,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(NoSuchElementException.class)
-    public ProblemDetail handleNotFound(
-            NoSuchElementException exception) {
+    public ProblemDetail handleNotFound(NoSuchElementException exception) {
 
-        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage()
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,
+                exception.getMessage()
         );
     }
 
@@ -61,9 +61,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpectedError(Exception exception) {
 
-        LOGGER.error("Unexpected request error", exception);
-
-        return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred"
+        LOGGER.error("Unexpected request error. exceptionType={}", exception.getClass().getName());
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "An unexpected error occurred"
         );
     }
 }
