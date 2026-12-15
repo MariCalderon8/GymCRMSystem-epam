@@ -1,0 +1,996 @@
+{
+  "info": {
+    "_postman_id": "42f894b6-b9b6-4957-844f-467c3f5a775a",
+    "name": "GymCRMSystem - REST task Module 3",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "46011286",
+    "_collection_link": "https://go.postman.co/collection/46011286-42f894b6-b9b6-4957-844f-467c3f5a775a?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Trainee",
+      "item": [
+        {
+          "name": "01 - Register trainee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set(\"traineeUsername\", data.username);",
+                  "    pm.collectionVariables.set(\"traineePassword\", data.password);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Lucas\",\n  \"lastName\": \"Ramirez\",\n  \"dateOfBirth\": \"2000-05-15\",\n  \"address\": \"Armenia, Quindio\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trainees",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trainees"
+              ]
+            },
+            "description": "Creates a demo trainee and saves the generated credentials. Start here."
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Get trainee profile",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{traineeUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{traineePassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trainees/{{traineeUsername}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trainees",
+                "{{traineeUsername}}"
+              ]
+            },
+            "description": "Retrieves the demo trainee profile."
+          },
+          "response": []
+        },
+        {
+          "name": "07 - Update trainee profile",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{traineeUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{traineePassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Lucas\",\n  \"lastName\": \"Ramirez\",\n  \"dateOfBirth\": \"2000-05-15\",\n  \"address\": \"Pereira, Risaralda\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trainees/{{traineeUsername}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trainees",
+                "{{traineeUsername}}"
+              ]
+            },
+            "description": "Updates the address and keeps the trainee active."
+          },
+          "response": []
+        },
+        {
+          "name": "10 - Get available trainers",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{traineeUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{traineePassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trainees/{{traineeUsername}}/available-trainers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trainees",
+                "{{traineeUsername}}",
+                "available-trainers"
+              ]
+            },
+            "description": "Shows active trainers not yet assigned to the trainee. Run before assigning the demo trainer."
+          },
+          "response": []
+        },
+        {
+          "name": "11 - Update trainee trainer assignments",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{traineeUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{traineePassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trainersList\": [\n    {\n      \"username\": \"{{trainerUsername}}\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trainees/{{traineeUsername}}/trainers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trainees",
+                "{{traineeUsername}}",
+                "trainers"
+              ]
+            },
+            "description": "Assigns the demo trainer. Replaces the trainee trainer list."
+          },
+          "response": []
+        },
+        {
+          "name": "13 - Get trainee trainings",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{traineeUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{traineePassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trainees/{{traineeUsername}}/trainings?fromDate={{fromDate}}&toDate={{toDate}}&trainerName={{trainerName}}&trainingType={{trainingType}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trainees",
+                "{{traineeUsername}}",
+                "trainings"
+              ],
+              "query": [
+                {
+                  "key": "fromDate",
+                  "value": "{{fromDate}}",
+                  "description": "Inclusive start date (yyyy-MM-dd). Optional."
+                },
+                {
+                  "key": "toDate",
+                  "value": "{{toDate}}",
+                  "description": "Inclusive end date (yyyy-MM-dd). Optional."
+                },
+                {
+                  "key": "trainerName",
+                  "value": "{{trainerName}}",
+                  "description": "Optional trainer name filter."
+                },
+                {
+                  "key": "trainingType",
+                  "value": "{{trainingType}}",
+                  "description": "Optional training type name filter."
+                }
+              ]
+            },
+            "description": "Run after creating a training. All four optional query parameters are enabled; uncheck any in Params to remove the filter."
+          },
+          "response": []
+        },
+        {
+          "name": "15 - Deactivate trainee",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{trainerUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{trainerPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trainees/{{traineeUsername}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trainees",
+                "{{traineeUsername}}",
+                "status"
+              ]
+            },
+            "description": "Uses the active trainer credentials so that subsequent deletion remains possible. Run after all trainee-authenticated requests. Changes the trainee active status to false."
+          },
+          "response": []
+        },
+        {
+          "name": "16 - Delete trainee",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{trainerUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{trainerPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trainees/{{traineeUsername}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trainees",
+                "{{traineeUsername}}"
+              ]
+            },
+            "description": "Cleanup: permanently deletes the demo trainee and its trainings. Run near the end, after the training demonstrations. Uses active trainer credentials."
+          },
+          "response": []
+        }
+      ],
+      "description": "Trainee management."
+    },
+    {
+      "name": "Trainer",
+      "item": [
+        {
+          "name": "05 - Register trainer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set(\"trainerUsername\", data.username);",
+                  "    pm.collectionVariables.set(\"trainerPassword\", data.password);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Moreno\",\n  \"specialization\": \"{{specializationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trainers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trainers"
+              ]
+            },
+            "description": "Run Get training types first to populate specializationId. Saves the generated trainer credentials."
+          },
+          "response": []
+        },
+        {
+          "name": "08 - Get trainer profile",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{trainerUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{trainerPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trainers/{{trainerUsername}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trainers",
+                "{{trainerUsername}}"
+              ]
+            },
+            "description": "Retrieves the demo trainer profile."
+          },
+          "response": []
+        },
+        {
+          "name": "09 - Update trainer profile",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{trainerUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{trainerPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Moreno\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trainers/{{trainerUsername}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trainers",
+                "{{trainerUsername}}"
+              ]
+            },
+            "description": "Updates the trainer profile without changing specialization."
+          },
+          "response": []
+        },
+        {
+          "name": "14 - Get trainer trainings",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{trainerUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{trainerPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trainers/{{trainerUsername}}/trainings?fromDate={{fromDate}}&toDate={{toDate}}&traineeName={{traineeName}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trainers",
+                "{{trainerUsername}}",
+                "trainings"
+              ],
+              "query": [
+                {
+                  "key": "fromDate",
+                  "value": "{{fromDate}}",
+                  "description": "Inclusive start date (yyyy-MM-dd). Optional."
+                },
+                {
+                  "key": "toDate",
+                  "value": "{{toDate}}",
+                  "description": "Inclusive end date (yyyy-MM-dd). Optional."
+                },
+                {
+                  "key": "traineeName",
+                  "value": "{{traineeName}}",
+                  "description": "Optional trainee name filter."
+                }
+              ]
+            },
+            "description": "Run after creating a training. All three optional query parameters are enabled; uncheck any in Params to remove the filter."
+          },
+          "response": []
+        },
+        {
+          "name": "17 - Deactivate trainer",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{trainerUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{trainerPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trainers/{{trainerUsername}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trainers",
+                "{{trainerUsername}}",
+                "status"
+              ]
+            },
+            "description": "Final step: deactivates the demo trainer using its own credentials. No more authenticated requests should be sent with these credentials afterwards."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Training",
+      "item": [
+        {
+          "name": "12 - Create training",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{traineeUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{traineePassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"traineeUsername\": \"{{traineeUsername}}\",\n  \"trainerUsername\": \"{{trainerUsername}}\",\n  \"trainingName\": \"Full Body Workout\",\n  \"trainingDate\": \"{{trainingDate}}\",\n  \"trainingDuration\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trainings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trainings"
+              ]
+            },
+            "description": "Creates a 60-minute training for the registered demo users. The training type is derived from the trainer specialization."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Training Type",
+      "item": [
+        {
+          "name": "04 - Get training types",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const types = pm.response.json();",
+                  "    const selected = types.find(t => t.trainingType === \"Fitness\") || types[0];",
+                  "    if (selected) {",
+                  "        pm.collectionVariables.set(\"specializationId\", selected.trainingTypeId);",
+                  "        pm.collectionVariables.set(\"trainingType\", selected.trainingType);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{traineeUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{traineePassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/training-types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "training-types"
+              ]
+            },
+            "description": "Requires an authenticated trainee. Saves an existing training type ID and name, preferring Fitness, for trainer registration and training filters. The database must have at least one training type."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "02 - Login",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{traineeUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{traineePassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Uses the generated trainee credentials."
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Change password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set(\"traineePassword\", pm.collectionVariables.get(\"newPassword\"));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{traineeUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{traineePassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{traineeUsername}}\",\n  \"oldPassword\": \"{{traineePassword}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "password"
+              ]
+            },
+            "description": "Changes the demo trainee password and saves the new password for subsequent authenticated requests. Run once per newly registered trainee."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "traineeUsername",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "traineePassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "trainerUsername",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "trainerPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "specializationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "trainingType",
+      "value": "Fitness",
+      "type": "string"
+    },
+    {
+      "key": "trainingDate",
+      "value": "2026-12-14",
+      "type": "string"
+    },
+    {
+      "key": "fromDate",
+      "value": "2026-12-01",
+      "type": "string"
+    },
+    {
+      "key": "toDate",
+      "value": "2026-12-31",
+      "type": "string"
+    },
+    {
+      "key": "traineeName",
+      "value": "Lucas",
+      "type": "string"
+    },
+    {
+      "key": "trainerName",
+      "value": "Ana",
+      "type": "string"
+    },
+    {
+      "key": "newPassword",
+      "value": "DemoGym2026!",
+      "type": "string"
+    }
+  ]
+}
